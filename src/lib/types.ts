@@ -42,7 +42,11 @@ export interface PlaneSpec extends SpecBase { kind: 'plane'; vars: string[]; val
  * верен любой ответ, совпадающий с эталоном в точках points (там эталон определён и конечен).
  * prefix — LaTeX перед полем: «y' =».
  */
-export interface ExprSpec extends SpecBase { kind: 'expr'; vars: string[]; value: string; points: number[][]; prefix: string }
+/**
+ * at — режим «значение в точке»: вводится число, оно сравнивается с эталоном в этой точке.
+ * domain — исходные функции (y, или x(t) и y(t)): x₀ выбирается только там, где они вещественны.
+ */
+export interface ExprSpec extends SpecBase { kind: 'expr'; vars: string[]; value: string; points: number[][]; prefix: string; at?: number[]; domain?: string[] }
 
 /** Набор чисел без учёта порядка (точки экстремума, вертикальные асимптоты); пустой набор — «нет». value — числа в синтаксисе mathjs. */
 export interface SetSpec extends SpecBase { kind: 'set'; value: string[] }

@@ -277,13 +277,17 @@ function planeCheck(spec: PlaneSpec, raw: string): CheckResult {
 
 // ───────────── сравнение с «ошибочным эталоном» ─────────────
 
+/** В режиме «в точке» ввод — число (без переменных), сравнение — только в этой точке. */
+const inputVars = (spec: ExprSpec) => (spec.at ? [] : spec.vars);
+const exprPoints = (spec: ExprSpec) => (spec.at ? [spec.at] : spec.points);
+
 function exprCheck(spec: ExprSpec, raw: string): CheckResult {
   if (raw.trim() === '') return { status: 'empty' };
-  const input = compileExpr(raw, spec.vars);
-  if (!input.ok) return { status: 'invalid', message: input.error };
+  const input = compileExpr(raw, inputVars(spec));
+  if (!input.ok) return { status: 'invalid', message: spec.at ? `${input.error} (нужно число)` : input.error };
   const ref = compileExpr(spec.value, spec.vars);
   if (!ref.ok) return { status: 'invalid', message: 'ошибка в эталоне' };
-  return { status: sameAt(input.at, ref.at, spec.points) ? 'correct' : 'wrong' };
+  return { status: sameAt(input.at, ref.at, exprPoints(spec)) ? 'correct' : 'wrong' };
 }
 
 const NONE = /^(нет|нету|-|—|–|∅|none|no)$/i;
@@ -386,9 +390,9 @@ function matchesValue(spec: AnswerSpec, values: string[], value: Mistake['value'
       return p.ok && !!q?.ok && spec.probes.every((x) => inUnion(p.list, x) === inUnion(q.list, x));
     }
     case 'expr': {
-      const a = compileExpr(values[0] ?? '', spec.vars);
+      const a = compileExpr(values[0] ?? '', inputVars(spec));
       const b = typeof value === 'string' ? compileExpr(value, spec.vars) : null;
-      return a.ok && !!b?.ok && sameAt(a.at, b.at, spec.points);
+      return a.ok && !!b?.ok && sameAt(a.at, b.at, exprPoints(spec));
     }
     case 'plane': {
       const p = parseEquation(values[0] ?? '', spec.vars);
@@ -476,9 +480,13 @@ export function initialValues(spec: AnswerSpec): string[] {
 /** Правильный ответ в виде ввода — для тестов и «показать ответ». */
 export function referenceValues(spec: AnswerSpec): string[] {
   switch (spec.kind) {
+    case 'expr': {
+      if (!spec.at) return [spec.value];
+      const ref = compileExpr(spec.value, spec.vars);
+      return [ref.ok ? String(ref.at(spec.at)) : ''];
+    }
     case 'number':
     case 'choice':
-    case 'expr':
     case 'intervals':
       return [spec.value];
     case 'set':

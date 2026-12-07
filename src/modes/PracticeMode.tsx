@@ -3,6 +3,7 @@ import { ProblemSolver } from '../components/ProblemSolver';
 import { RichText } from '../components/RichText';
 import { useBank, type Bank } from '../data/bank';
 import { TASK_TYPES, TYPE_CHAPTER, WORK_LABELS, typesOfWork, type TaskType } from '../data/taskTypes';
+import { atPointEligible, atPointProblem } from '../lib/atPoint';
 import { Rng } from '../lib/random';
 import { navigate } from '../lib/router';
 import { pickProblem, pickWeighted, weaknessWeight } from '../lib/select';
@@ -66,7 +67,10 @@ export function PracticeMode({ arg }: { arg: string | null }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bank, selKey]);
 
-  const problem = problemId ? bank?.byId.get(problemId) : undefined;
+  const original = problemId ? bank?.byId.get(problemId) : undefined;
+  const canAtPoint = original ? atPointEligible(original) : false;
+  const atPoint = state.settings.atPoint;
+  const problem = useMemo(() => (original && atPoint && canAtPoint ? atPointProblem(original) ?? original : original), [original, atPoint, canAtPoint]);
   const chapter = problem ? TYPE_CHAPTER[problem.type] : undefined;
   const ptype = problem ? TASK_TYPES[problem.type] : undefined;
 
@@ -96,9 +100,16 @@ export function PracticeMode({ arg }: { arg: string | null }) {
       </div>
       {!bank && <p className="muted">Загружаю банк задач…</p>}
       {bank && !problem && <p className="muted">В этой работе пока нет задач.</p>}
+      {canAtPoint && (
+        <label className="check-row at-point-toggle">
+          <input type="checkbox" checked={atPoint}
+            onChange={(e) => update((s) => ({ ...s, settings: { ...s.settings, atPoint: e.target.checked } }))} />
+          <span>Ответ — значение в точке x₀ <span className="muted small">(число вместо всей производной; удобно для быстрой самопроверки)</span></span>
+        </label>
+      )}
       {problem && ptype && (
         <ProblemSolver
-          key={`${problem.id}-${seq}`}
+          key={`${problem.id}-${seq}-${atPoint && canAtPoint ? 'at' : 'expr'}`}
           problem={problem}
           head={
             <div className="problem-head">

@@ -126,12 +126,13 @@ def check_derivative(f, d, points, order: int = 1) -> None:
         check(abs(num - val) <= mp.mpf(10) ** -12 * max(1, abs(val)), f"производная не сошлась с численной: {num} ≠ {val}")
 
 
-def expr_spec(label: str, prefix: str, value, tex: str, vars_: list[str], points) -> dict:
+def expr_spec(label: str, prefix: str, value, tex: str, vars_: list[str], points, domain=None) -> dict:
+    """domain — исходные функции: режим «значение в точке» берёт x₀ только там, где они определены (вещественны)."""
     # |x| и sign(x) получаются из √(u²) — такие варианты некрасивы
     if not isinstance(value, str) and value.has(sp.Abs, sp.sign, sp.Piecewise):
         raise Retry()
     return {"kind": "expr", "label": label, "vars": vars_, "value": value if isinstance(value, str) else mj(value),
-            "points": points, "prefix": prefix, "tex": tex}
+            "points": points, "prefix": prefix, "tex": tex, **({"domain": [mj(d) for d in domain]} if domain else {})}
 
 
 def add_mistake(mistakes: list, answer: int, ans, wrong, vars_, points, mid: str, title: str, explanation: str) -> None:
@@ -230,9 +231,11 @@ def gen_deriv_chain(rng: random.Random) -> dict:
         add_mistake(mistakes, 0, ans, dA * dB, [X], pts, "prod-rule", "Производная произведения — не произведение производных",
                     "$(uv)' = u'v + uv'$, а не $u'v'$.")
         hint = "Сначала правило произведения $(uv)' = u'v + uv'$, потом цепочка для каждого множителя."
+    if not sp.simplify(ans).has(X):  # arctg(tg u) = u и т. п. — производная-константа, задача вырожденная
+        raise Retry()
     return {
         "statement": f"Вычислить производную $y'$ функции $$y = {rtex(y)}.$$",
-        "answers": [expr_spec("производная", "y' =", ans, rtex(ans), ["x"], pts)],
+        "answers": [expr_spec("производная", "y' =", ans, rtex(ans), ["x"], pts, [y])],
         "hint": hint,
         "steps": steps,
         "mistakes": mistakes,
@@ -294,7 +297,7 @@ def gen_deriv_quotient(rng: random.Random) -> dict:
                     f"$(a^w)' = a^w\\ln a\\cdot w'$: у ${rtex(u)}$ в производной есть множитель $\\ln {a}$.")
     return {
         "statement": f"Вычислить производную $y'$ функции $$y = {rtex(y)}.$$",
-        "answers": [expr_spec("производная", "y' =", ans, tex, ["x"], pts)],
+        "answers": [expr_spec("производная", "y' =", ans, tex, ["x"], pts, [y])],
         "hint": "Производная дроби: $\\left(\\frac uv\\right)' = \\frac{u'v - uv'}{v^2}$. Не забудьте: $(a^w)' = a^w\\ln a\\cdot w'$, "
                 "$(\\operatorname{arctg} x)' = \\frac1{1 + x^2}$, $(\\operatorname{arcctg} x)' = -\\frac1{1 + x^2}$, $(\\arcsin x)' = \\frac1{\\sqrt{1 - x^2}}$.",
         "steps": steps,
@@ -373,7 +376,7 @@ def gen_deriv_log(rng: random.Random) -> dict:
     ]
     return {
         "statement": f"Вычислить производную $y'$ функции $$y = {ytex}$$ методом логарифмического дифференцирования.",
-        "answers": [expr_spec("производная", "y' =", ans, tex, ["x"], pts)],
+        "answers": [expr_spec("производная", "y' =", ans, tex, ["x"], pts, [y])],
         "hint": "Прологарифмируйте: $\\ln y$ — сумма логарифмов множителей (корень $\\sqrt[n]{\\;}$ даёт множитель $\\frac1n$). "
                 "Продифференцируйте: $(\\ln y)' = \\frac{y'}{y}$, и умножьте результат на $y$.",
         "steps": steps,
@@ -596,9 +599,11 @@ def gen_deriv_param(rng: random.Random) -> dict:
     mistakes: list = []
     add_mistake(mistakes, 0, ans, dx / dy, [T], pts, "param-flip", "Перевёрнута дробь",
                 "$y'_x = \\frac{y'_t}{x'_t}$: сверху производная **игрека**.")
+    if not sp.simplify(ans).has(T):  # кривая — отрезок прямой, производная-константа: вырожденный вариант
+        raise Retry()
     return {
         "statement": f"Найти производную $y'_x$ функции, заданной параметрически: $$x = {rtex(xt)},\\quad y = {rtex(yt)}.$$",
-        "answers": [expr_spec("производная", "y'_x =", ans, rtex(ans), ["t"], pts)],
+        "answers": [expr_spec("производная", "y'_x =", ans, rtex(ans), ["t"], pts, [xt, yt])],
         "hint": "$y'_x = \\dfrac{y'_t}{x'_t}$. Ответ — через $t$.",
         "steps": [
             f"$x'_t = {rtex(dx)}$, $\\quad y'_t = {rtex(dy)}$.",
@@ -624,7 +629,7 @@ def gen_deriv_higher(rng: random.Random) -> dict:
     add_mistake(mistakes, 0, d2, d1, [X], pts, "higher-first", "Найдена только первая производная", "$y'' = (y')'$: первую производную надо продифференцировать ещё раз.")
     return {
         "statement": f"Найти вторую производную $y''$ функции $$y = {rtex(f)}.$$",
-        "answers": [expr_spec("вторая производная", "y'' =", d2, rtex(d2), ["x"], pts)],
+        "answers": [expr_spec("вторая производная", "y'' =", d2, rtex(d2), ["x"], pts, [f])],
         "hint": "$y'' = (y')'$: найдите $y'$ и продифференцируйте ещё раз. Упрощать необязательно.",
         "steps": [
             f"$$y' = {rtex(d1)}.$$",

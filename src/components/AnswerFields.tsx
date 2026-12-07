@@ -259,16 +259,18 @@ export function AnswerFields({ answers, values, onChange, results, disabled, onS
 
 /** Поле-выражение: «y' =» слева, под полем — как программа поняла ввод (LaTeX). */
 function ExprField({ spec, ...p }: FieldProps & { spec: ExprSpec }) {
-  const tex = p.values[0] ? previewTex(p.values[0], spec.vars) : null;
-  const hint = spec.vars.includes('y') && spec.vars.includes('x') ? 'через x и y' : spec.vars.includes('t') ? 'через t' : 'через x';
+  const vars = spec.at ? [] : spec.vars;
+  const tex = p.values[0] ? previewTex(p.values[0], vars) : null;
+  const hint = spec.at ? 'число' : spec.vars.includes('y') && spec.vars.includes('x') ? 'через x и y' : spec.vars.includes('t') ? 'через t' : 'через x';
   return (
     <div className="expr-input">
       <div className="expr-row">
         <span className="expr-prefix"><Formula tex={spec.prefix} display={false} /></span>
-        <TextField {...p} wide placeholder={`${hint}: например, 2x·cos(x^2) + e^(3x)/ln 2`} />
+        <TextField {...p} wide placeholder={spec.at ? 'число: например, 3/2, 2 + ln 3, √2/4, -0.75' : `${hint}: например, 2x·cos(x^2) + e^(3x)/ln 2`} />
       </div>
       <div className="muted small expr-preview" tabIndex={-1}>
-        {p.values[0] ? (tex ? <>понял как <Formula tex={tex} display={false} /></> : 'пока не понимаю запись') : 'Можно tg, arctg, ln, sqrt или √, sin^2(x); умножение «*» необязательно. Упрощать ответ не нужно.'}
+        {p.values[0] ? (tex ? <>понял как <Formula tex={tex} display={false} /></> : 'пока не понимаю запись')
+          : spec.at ? 'Точное значение или десятичная дробь (6 значащих цифр); можно ln, √, π, e.' : 'Можно tg, arctg, ln, sqrt или √, sin^2(x); умножение «*» необязательно. Упрощать ответ не нужно.'}
       </div>
     </div>
   );

@@ -622,3 +622,4 @@ select { background: var(--bg-2); border: 1px solid var(--border); border-radius
 .selfcheck-item.active { border-color: var(--ok); background: rgba(62, 207, 142, 0.06); }
 .selfcheck-item input { margin-top: 4px; }
 .study-plot { margin-top: 12px; }
+.at-point-toggle { margin: 0 0 14px; }

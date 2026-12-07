@@ -39,6 +39,8 @@ export interface MockResult {
 export interface Settings {
   /** Включать вариации в пробную КР. */
   variationsInMock: boolean;
+  /** Практика: задачи на производную — ответ числом в точке x₀. */
+  atPoint: boolean;
 }
 
 export interface AppState {
@@ -68,7 +70,7 @@ export function emptyState(): AppState {
     mock: null,
     mockHistory: [],
     learnDone: [],
-    settings: { variationsInMock: false },
+    settings: { variationsInMock: false, atPoint: false },
   };
 }
 
