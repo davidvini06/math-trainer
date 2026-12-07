@@ -1,0 +1,162 @@
+import { describe, expect, it } from 'vitest';
+import { checkAnswer, parseLinear } from '../src/lib/check';
+import { normalize, parseIndexList, parseMatrixText, parseNumber } from '../src/lib/parse';
+import type { ChoiceSpec, FsrSpec, GeneralSpec, MatrixSpec, MinorSpec, Mistake, NumberSpec, VectorSpec } from '../src/lib/types';
+
+const num = (value: string, exact = true, approx = Number(value)): NumberSpec => ({ kind: 'number', label: 'x', value, exact, approx, tex: value });
+
+describe('разбор чисел', () => {
+  it('нормализует ввод', () => {
+    expect(normalize('−1,5')).toBe('-1.5');
+    expect(normalize('√2')).toBe('sqrt(2)');
+    expect(normalize('2√3')).toBe('2sqrt(3)');
+    expect(normalize('√(25+12√3)')).toBe('sqrt(25+12sqrt(3))');
+    expect(normalize('π/2')).toBe('pi/2');
+    expect(normalize('c_1 + C2')).toBe('c1 + c2');
+  });
+
+  it('рациональные числа — точно', () => {
+    const a = parseNumber('3/2');
+    const b = parseNumber('1.5');
+    expect(a.ok && b.ok && a.exact !== null && b.exact !== null && a.exact.equals(b.exact)).toBe(true);
+    for (const s of ['0.75', '0,75', '3/4', '6/8', ' 3 / 4 ']) {
+      const q = parseNumber(s);
+      expect(q.ok && q.exact !== null && q.exact.valueOf() === 0.75, s).toBe(true);
+    }
+    expect(parseNumber('abc').ok).toBe(false);
+    expect(parseNumber('').ok).toBe(false);
+    expect(parseNumber('1/0').ok).toBe(false);
+  });
+
+  it('иррациональные — численно', () => {
+    const p = parseNumber('sqrt(2)');
+    expect(p.ok && p.exact === null && Math.abs(p.approx - Math.SQRT2) < 1e-12).toBe(true);
+    const e = parseNumber('e^(1/2)');
+    expect(e.ok && Math.abs(e.approx - Math.sqrt(Math.E)) < 1e-12).toBe(true);
+  });
+
+  it('списки номеров и вставка матрицы', () => {
+    expect(parseIndexList('1, 2, 3')).toEqual([1, 2, 3]);
+    expect(parseIndexList('1 3')).toEqual([1, 3]);
+    expect(parseIndexList('13')).toEqual([1, 3]);
+    expect(parseIndexList('1, a')).toBeNull();
+    expect(parseMatrixText('1 2; 3 4')).toEqual([['1', '2'], ['3', '4']]);
+    expect(parseMatrixText('1\t-2\n3/2\t4')).toEqual([['1', '-2'], ['3/2', '4']]);
+    expect(parseMatrixText('[1 2; 3 4]')).toEqual([['1', '2'], ['3', '4']]);
+    expect(parseMatrixText('1 2; 3')).toBeNull();
+  });
+});
+
+describe('ответ-число', () => {
+  it('принимает эквивалентные формы рационального', () => {
+    const spec = num('3/2');
+    for (const s of ['3/2', '1,5', '1.5', '6/4', '1 + 1/2', 'sqrt(9)/2']) expect(checkAnswer(spec, [s]).status, s).toBe('correct');
+    for (const s of ['1.49', '-3/2', '2/3']) expect(checkAnswer(spec, [s]).status, s).toBe('wrong');
+    expect(checkAnswer(spec, ['']).status).toBe('empty');
+    expect(checkAnswer(spec, ['полтора']).status).toBe('invalid');
+  });
+
+  it('отрицательные: −1,5 и -3/2', () => {
+    const spec = num('-3/2');
+    expect(checkAnswer(spec, ['−1,5']).status).toBe('correct');
+    expect(checkAnswer(spec, ['-3/2']).status).toBe('correct');
+  });
+
+  it('иррациональный ответ сравнивается с допуском 1e-6', () => {
+    const v = Math.sqrt(25 + 12 * Math.sqrt(3));
+    const spec = num('sqrt(25+12*sqrt(3))', false, v);
+    for (const s of ['√(25+12√3)', 'sqrt(25 + 12sqrt(3))', String(v)]) expect(checkAnswer(spec, [s]).status, s).toBe('correct');
+    expect(checkAnswer(spec, ['6.7']).status).toBe('wrong');
+    const pi = num('pi', false, Math.PI);
+    expect(checkAnswer(pi, ['π']).status).toBe('correct');
+  });
+
+  it('распознаёт типичную ошибку', () => {
+    const m: Mistake = { answer: 0, id: 'dim-rank', title: 't', explanation: 'e', value: '3' };
+    const r = checkAnswer(num('2'), ['3'], [m], 0);
+    expect(r.status).toBe('wrong');
+    expect(r.mistake?.id).toBe('dim-rank');
+    expect(checkAnswer(num('2'), ['4'], [m], 0).mistake).toBeUndefined();
+  });
+});
+
+describe('матрица и вектор', () => {
+  const spec: MatrixSpec = { kind: 'matrix', label: 'X', rows: 2, cols: 2, value: [['1', '-1/2'], ['0', '3']], tex: '' };
+  it('поячеечная проверка', () => {
+    expect(checkAnswer(spec, ['1', '-0,5', '0', '3']).status).toBe('correct');
+    const r = checkAnswer(spec, ['1', '0.5', '0', '3']);
+    expect(r.status).toBe('wrong');
+    expect(r.cells).toEqual([true, false, true, true]);
+    expect(checkAnswer(spec, ['1', '', '0', '3']).status).toBe('empty');
+    expect(checkAnswer(spec, ['1', 'x?', '0', '3']).status).toBe('invalid');
+  });
+  it('ошибка «не транспонировал» распознаётся', () => {
+    const m: Mistake = { answer: 0, id: 'no-transpose', title: 't', explanation: 'e', value: [['1', '0'], ['-1/2', '3']] };
+    expect(checkAnswer(spec, ['1', '0', '-1/2', '3'], [m]).mistake?.id).toBe('no-transpose');
+  });
+  it('вектор', () => {
+    const v: VectorSpec = { kind: 'vector', label: 'x', names: ['x_1', 'x_2'], value: ['2', '-1'], tex: '' };
+    expect(checkAnswer(v, ['2', '−1']).status).toBe('correct');
+    expect(checkAnswer(v, ['-1', '2']).status).toBe('wrong');
+  });
+});
+
+describe('выбор', () => {
+  const spec: ChoiceSpec = { kind: 'choice', label: 's', options: [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }], value: 'b', tex: '' };
+  it('сравнение id', () => {
+    expect(checkAnswer(spec, ['b']).status).toBe('correct');
+    expect(checkAnswer(spec, ['a']).status).toBe('wrong');
+    expect(checkAnswer(spec, ['']).status).toBe('empty');
+  });
+});
+
+describe('общее решение СЛАУ', () => {
+  // x1 + x2 - x3 = 2 (n = 3, r = 1): X = (2,0,0) + c1(-1,1,0) + c2(1,0,1)
+  const spec: GeneralSpec = { kind: 'general', label: 'X', n: 3, A: [['1', '1', '-1']], b: ['2'], rank: 1, tex: '', example: { x0: ['2', '0', '0'], vecs: [['-1', '1', '0'], ['1', '0', '1']] } };
+  it('принимает любую верную параметризацию', () => {
+    expect(checkAnswer(spec, ['2 - c1 + c2', 'c1', 'c2']).status).toBe('correct');
+    // другие параметры и частное решение
+    expect(checkAnswer(spec, ['c1', 'c2', 'c1 + c2 - 2']).status).toBe('correct');
+    expect(checkAnswer(spec, ['1 - 2c1 + 3c2', '1 + 2c1 - c2', '2c2']).status).toBe('correct');
+    expect(checkAnswer(spec, ['2 - c_1 + c_2', 'c_1', 'c_2']).status).toBe('correct');
+  });
+  it('отвергает неверные', () => {
+    expect(checkAnswer(spec, ['3 - c1 + c2', 'c1', 'c2']).status).toBe('wrong');
+    expect(checkAnswer(spec, ['2 - c1', 'c1', '0']).status).toBe('wrong'); // один параметр вместо двух
+    expect(checkAnswer(spec, ['2 - 2c1', 'c1', 'c1 - c1 + 0']).status).toBe('wrong');
+    expect(checkAnswer(spec, ['2 - c1 + c2', 'c1', 'c2 + c3 - c3']).status).toBe('correct'); // c3 сокращается
+    expect(checkAnswer(spec, ['2 - c1 - c2', 'c1 + c2', '0']).status).toBe('wrong'); // зависимые направления: оба вдоль (-1,1,0)
+  });
+  it('нелинейное и неизвестные обозначения — invalid', () => {
+    expect(checkAnswer(spec, ['2 - c1^2', 'c1^2', '0']).status).toBe('invalid');
+    expect(checkAnswer(spec, ['2 - x3', 'x2', 'x3']).status).toBe('invalid');
+    expect(parseLinear('1/2 c1 + 3').ok).toBe(true);
+  });
+});
+
+describe('базисный минор', () => {
+  const spec: MinorSpec = { kind: 'minor', label: 'M', matrix: [['1', '2', '3'], ['2', '4', '6'], ['1', '0', '1']], rank: 2, example: { rows: [1, 3], cols: [1, 2] }, tex: '' };
+  it('любой ненулевой минор порядка r', () => {
+    expect(checkAnswer(spec, ['1, 3', '1, 2']).status).toBe('correct');
+    expect(checkAnswer(spec, ['2 3', '2 3']).status).toBe('correct');
+    expect(checkAnswer(spec, ['1, 2', '1, 2']).status).toBe('wrong'); // det = 0
+    expect(checkAnswer(spec, ['1, 2, 3', '1, 2, 3']).status).toBe('wrong'); // порядок ≠ рангу
+    expect(checkAnswer(spec, ['1, 4', '1, 2']).status).toBe('invalid');
+    expect(checkAnswer(spec, ['1, 1', '1, 2']).status).toBe('invalid');
+  });
+});
+
+describe('ФСР', () => {
+  const spec: FsrSpec = { kind: 'fsr', label: 'ФСР', n: 3, A: [['1', '1', '-1']], dim: 2, example: [['-1', '1', '0'], ['1', '0', '1']], tex: '' };
+  it('любой базис пространства решений', () => {
+    expect(checkAnswer(spec, ['-1', '1', '0', '1', '0', '1']).status).toBe('correct');
+    expect(checkAnswer(spec, ['0', '1', '1', '1', '-1', '0']).status).toBe('correct');
+    expect(checkAnswer(spec, ['-2', '2', '0', '3', '0', '3']).status).toBe('correct');
+  });
+  it('отвергает не решения, зависимые и неполные', () => {
+    expect(checkAnswer(spec, ['1', '1', '0', '1', '0', '1']).status).toBe('wrong');
+    expect(checkAnswer(spec, ['-1', '1', '0', '-2', '2', '0']).status).toBe('wrong');
+    expect(checkAnswer(spec, ['-1', '1', '0']).status).toBe('wrong');
+    expect(checkAnswer(spec, ['-1', '1', '0', '1', '0', '1', '0', '1', '1']).status).toBe('wrong');
+  });
+});

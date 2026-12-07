@@ -1,0 +1,10 @@
+node_modules
+dist
+.venv
+__pycache__
+.DS_Store
+*.local
+# материалы кафедры не публикуем
+examples/
+*.pdf
+tsconfig.tsbuildinfo

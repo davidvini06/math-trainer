@@ -1,0 +1,79 @@
+{
+ "matrix-eq-AX": {
+  "kr": 1,
+  "topic": "Матричные уравнения",
+  "title": "Матричное уравнение $AX=C$",
+  "variation": false,
+  "file": "kr1"
+ },
+ "matrix-eq-XB": {
+  "kr": 1,
+  "topic": "Матричные уравнения",
+  "title": "Матричное уравнение $XB=C$",
+  "variation": true,
+  "file": "kr1"
+ },
+ "matrix-eq-AXB": {
+  "kr": 1,
+  "topic": "Матричные уравнения",
+  "title": "Матричное уравнение $AXB=C$",
+  "variation": true,
+  "file": "kr1"
+ },
+ "matrix-eq-AX-2": {
+  "kr": "exam",
+  "topic": "Матричные уравнения",
+  "title": "Матричное уравнение $AX=C$, $A$ 2×2 (экзамен)",
+  "variation": false,
+  "file": "kr1"
+ },
+ "rank": {
+  "kr": 1,
+  "topic": "Ранг матрицы",
+  "title": "Ранг и базисный минор",
+  "variation": false,
+  "file": "kr1"
+ },
+ "rank-param": {
+  "kr": 1,
+  "topic": "Ранг матрицы",
+  "title": "Ранг матрицы с параметром",
+  "variation": true,
+  "file": "kr1"
+ },
+ "cramer-3": {
+  "kr": 1,
+  "topic": "СЛАУ",
+  "title": "Метод Крамера 3×3",
+  "variation": false,
+  "file": "kr1"
+ },
+ "gauss": {
+  "kr": 1,
+  "topic": "СЛАУ",
+  "title": "Метод Гаусса: бесконечно много решений",
+  "variation": false,
+  "file": "kr1"
+ },
+ "gauss-unique": {
+  "kr": 1,
+  "topic": "СЛАУ",
+  "title": "Метод Гаусса: единственное решение",
+  "variation": true,
+  "file": "kr1"
+ },
+ "gauss-inconsistent": {
+  "kr": 1,
+  "topic": "СЛАУ",
+  "title": "Метод Гаусса: несовместная система",
+  "variation": true,
+  "file": "kr1"
+ },
+ "fsr": {
+  "kr": 1,
+  "topic": "СЛАУ",
+  "title": "Размерность пространства решений и ФСР",
+  "variation": false,
+  "file": "kr1"
+ }
+}

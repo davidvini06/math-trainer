@@ -1,0 +1,92 @@
+/**
+ * Типы задач и структура работ. Метаданные типов (КР, тема, название, вариация) генерирует scripts/generate_bank.py
+ * в bank/types.json; здесь — то, что нужно только интерфейсу: глава учебника и структура пробных работ.
+ */
+import TYPES_JSON from './bank/types.json';
+import type { WorkId } from '../lib/types';
+
+export interface TaskType {
+  id: string;
+  kr: WorkId;
+  topic: string;
+  title: string;
+  /** Вариация: в примере варианта не встречается. */
+  variation: boolean;
+  /** Файл банка (kr1, kr2, …). */
+  file: string;
+}
+
+export const TASK_TYPES: Record<string, TaskType> = Object.fromEntries(
+  Object.entries(TYPES_JSON as Record<string, Omit<TaskType, 'id'>>).map(([id, t]) => [id, { id, ...t }]),
+);
+
+export function taskType(id: string): TaskType | undefined {
+  return TASK_TYPES[id];
+}
+
+/** Глава «Учебника», где объясняется тип задачи. */
+export const TYPE_CHAPTER: Record<string, string> = {
+  'matrix-eq-AX': 'inverse',
+  'matrix-eq-XB': 'inverse',
+  'matrix-eq-AXB': 'inverse',
+  'matrix-eq-AX-2': 'inverse',
+  rank: 'rank',
+  'rank-param': 'rank',
+  'cramer-3': 'slae',
+  gauss: 'slae',
+  'gauss-unique': 'slae',
+  'gauss-inconsistent': 'slae',
+  fsr: 'fsr',
+};
+
+export interface WorkSlot {
+  /** Номер задачи в работе. */
+  n: number;
+  points: number;
+  /** Основные типы (как в примере варианта). */
+  types: string[];
+  /** Вариации — только при включённой настройке. */
+  variations: string[];
+  /** Задача ссылается на предыдущую (ФСР к системе из задачи 4). */
+  linkedTo?: number;
+}
+
+export interface Work {
+  id: WorkId;
+  title: string;
+  short: string;
+  total: number;
+  /** Длительность пробной работы по умолчанию, мин. */
+  minutes: number;
+  slots: WorkSlot[];
+  note?: string;
+}
+
+export const WORKS: Work[] = [
+  {
+    id: 1,
+    title: 'КР1. Матрицы и системы линейных уравнений',
+    short: 'КР1',
+    total: 15,
+    minutes: 90,
+    slots: [
+      { n: 1, points: 3, types: ['matrix-eq-AX'], variations: ['matrix-eq-XB', 'matrix-eq-AXB'] },
+      { n: 2, points: 3, types: ['rank'], variations: ['rank-param'] },
+      { n: 3, points: 3, types: ['cramer-3'], variations: [] },
+      { n: 4, points: 3, types: ['gauss'], variations: ['gauss-unique', 'gauss-inconsistent'] },
+      { n: 5, points: 3, types: ['fsr'], variations: [], linkedTo: 4 },
+    ],
+  },
+];
+
+export function workById(id: WorkId): Work | undefined {
+  return WORKS.find((w) => w.id === id);
+}
+
+export const WORK_LABELS: Record<string, string> = { 1: 'КР1', 2: 'КР2', 3: 'КР3', 4: 'КР4', 5: 'КР5', exam: 'Экзамен' };
+
+/** Типы для практики по работе: сначала основные, потом вариации. */
+export function typesOfWork(kr: WorkId): TaskType[] {
+  const list = Object.values(TASK_TYPES).filter((t) => t.kr === kr);
+  return [...list.filter((t) => !t.variation), ...list.filter((t) => t.variation)];
+}
