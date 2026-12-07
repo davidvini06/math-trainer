@@ -54,5 +54,7 @@ export default defineConfig({
   test: {
     include: ['tests/**/*.test.ts'],
     environment: 'node',
+    // тесты банка компилируют LaTeX тысяч задач — на CI это дольше 5 с
+    testTimeout: 60_000,
   },
 });
