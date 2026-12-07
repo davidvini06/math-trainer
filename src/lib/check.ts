@@ -1,11 +1,12 @@
 /**
  * Проверка ответов. Ввод любого типа — массив строк:
  * number — [x]; matrix — ячейки построчно; vector — координаты; choice — [id];
- * general — [x1, …, xn] через c1, c2…; minor — [строки, столбцы]; fsr — k·n ячеек (k векторов построчно).
+ * general — [x1, …, xn] через c1, c2…; minor — [строки, столбцы]; fsr — k·n ячеек (k векторов построчно);
+ * plane — [уравнение] («2x - y + 3z - 5 = 0», «y = 2x + 1»).
  */
 import { det, isZero, mulVec, rank, submatrix, toF, ZERO, type FMatrix } from './linalg';
 import { frac, mf, normalize, numberMatches, parseIndexList, parseNumber, type Frac } from './parse';
-import type { AnswerSpec, FsrSpec, GeneralSpec, MatrixSpec, MinorSpec, Mistake, NumberSpec, VectorSpec } from './types';
+import type { AnswerSpec, FsrSpec, GeneralSpec, MatrixSpec, MinorSpec, Mistake, NumberSpec, PlaneSpec, VectorSpec } from './types';
 
 export type CheckStatus = 'correct' | 'wrong' | 'invalid' | 'empty';
 
@@ -174,12 +175,99 @@ function fsrCheck(spec: FsrSpec, values: string[]): CheckResult {
   return { status: 'correct' };
 }
 
+// ───────────── линейное уравнение (плоскость, прямая) ─────────────
+
+/** Кириллические буквы, похожие на латинские x, y. */
+const CYR_VARS: Record<string, string> = { х: 'x', Х: 'x', у: 'y', У: 'y' };
+
+/**
+ * Уравнение, линейное по vars: «2x - y + 3z - 5 = 0», «3(x - 1) + 2y = z», «y = 2x + 1» (без «=» — «… = 0»).
+ * Возвращает коэффициенты при vars и свободный член (левая часть минус правая).
+ */
+export function parseEquation(raw: string, vars: string[]): { ok: true; coeffs: Frac[]; constant: Frac } | { ok: false; error: string } {
+  const text = raw.replace(/[хХуУ]/g, (ch) => CYR_VARS[ch]);
+  const sides = text.split('=');
+  if (sides.length > 2) return { ok: false, error: 'знак «=» должен быть один' };
+  const exprs = sides.map((p) => normalize(p));
+  if (exprs.some((e) => e === '')) return { ok: false, error: sides.length === 2 ? 'одна из частей уравнения пустая' : 'пусто' };
+  const codes: { evaluate: (scope: Record<string, unknown>) => unknown }[] = [];
+  for (const e of exprs) {
+    let node;
+    try {
+      node = mf.parse(e);
+    } catch {
+      return { ok: false, error: 'не понял запись' };
+    }
+    let bad: string | null = null;
+    node.traverse((n, path, parent) => {
+      if ((n as { isSymbolNode?: boolean }).isSymbolNode && !((parent as { isFunctionNode?: boolean } | null)?.isFunctionNode && path === 'fn')) {
+        const name = (n as unknown as { name: string }).name;
+        if (!vars.includes(name) && bad === null) bad = name;
+      }
+    });
+    if (bad !== null) return { ok: false, error: `неизвестное обозначение «${bad}»: переменные — ${vars.join(', ')}` };
+    codes.push(node.compile());
+  }
+  const isF = (v: unknown): v is Frac => (v as { isFraction?: boolean } | null)?.isFraction === true;
+  const at = (vals: Frac[]): Frac | null => {
+    const scope: Record<string, Frac> = {};
+    vars.forEach((v, i) => { scope[v] = vals[i]; });
+    try {
+      const [l, r] = codes.map((c) => c.evaluate(scope));
+      if (!isF(l)) return null;
+      if (codes.length === 1) return l;
+      return isF(r) ? l.sub(r) : null;
+    } catch {
+      return null;
+    }
+  };
+  const constant = at(vars.map(() => ZERO));
+  if (!constant) return { ok: false, error: 'нужны рациональные коэффициенты (без корней и функций)' };
+  const coeffs: Frac[] = [];
+  for (let i = 0; i < vars.length; i++) {
+    const v = at(vars.map((_, j) => (j === i ? frac('1') : ZERO)));
+    if (!v) return { ok: false, error: 'не понял запись' };
+    coeffs.push(v.sub(constant));
+  }
+  for (const shift of [frac('1/3'), frac('-7/5')]) {
+    const point = vars.map((_, i) => frac(String(i + 2)).mul(shift));
+    let expected = constant;
+    point.forEach((x, i) => { expected = expected.add(coeffs[i].mul(x)); });
+    const got = at(point);
+    if (!got || !got.equals(expected)) return { ok: false, error: 'уравнение должно быть линейным (без произведений переменных и степеней)' };
+  }
+  if (coeffs.every(isZero)) return { ok: false, error: `в уравнении нет переменных ${vars.join(', ')}` };
+  return { ok: true, coeffs, constant };
+}
+
+/** Пропорциональны ли наборы чисел (с ненулевым множителем). */
+function proportional(a: Frac[], b: Frac[]): boolean {
+  const i = b.findIndex((x) => !isZero(x));
+  if (i < 0 || isZero(a[i])) return false;
+  const k = a[i].div(b[i]);
+  return a.every((x, j) => x.equals(b[j].mul(k)));
+}
+
+function planeCheck(spec: PlaneSpec, raw: string): CheckResult {
+  if (raw.trim() === '') return { status: 'empty' };
+  const p = parseEquation(raw, spec.vars);
+  if (!p.ok) return { status: 'invalid', message: p.error };
+  const ref = spec.value.map(frac);
+  if (proportional([...p.coeffs, p.constant], ref)) return { status: 'correct' };
+  const what = spec.vars.length === 3 ? 'плоскость' : 'прямая';
+  if (proportional(p.coeffs, ref.slice(0, -1))) {
+    return { status: 'wrong', message: `нормальный вектор верный, но ${what} проходит не через ту точку (проверьте свободный член)` };
+  }
+  return { status: 'wrong', message: 'нормальный вектор не тот' };
+}
+
 // ───────────── сравнение с «ошибочным эталоном» ─────────────
 
 function matchesValue(spec: AnswerSpec, values: string[], value: Mistake['value']): boolean {
   const same = (raw: string, v: string) => {
     const p = parseNumber(raw);
-    return p.ok && numberMatches(p, v, true);
+    const ref = parseNumber(v);
+    return p.ok && ref.ok && numberMatches(p, v, ref.exact !== null, ref.approx);
   };
   switch (spec.kind) {
     case 'number':
@@ -190,6 +278,10 @@ function matchesValue(spec: AnswerSpec, values: string[], value: Mistake['value'
       return Array.isArray(value) && (value as string[]).every((v, i) => same(values[i] ?? '', v));
     case 'matrix':
       return Array.isArray(value) && (value as string[][]).flat().every((v, i) => same(values[i] ?? '', v));
+    case 'plane': {
+      const p = parseEquation(values[0] ?? '', spec.vars);
+      return p.ok && Array.isArray(value) && proportional([...p.coeffs, p.constant], (value as string[]).map(frac));
+    }
     default:
       return false;
   }
@@ -219,6 +311,9 @@ export function checkAnswer(spec: AnswerSpec, values: string[], mistakes: Mistak
     case 'fsr':
       res = fsrCheck(spec, values);
       break;
+    case 'plane':
+      res = planeCheck(spec, values[0] ?? '');
+      break;
   }
   if (res.status === 'wrong') {
     const m = mistakes.find((mk) => mk.answer === index && matchesValue(spec, values, mk.value));
@@ -232,6 +327,7 @@ export function initialValues(spec: AnswerSpec): string[] {
   switch (spec.kind) {
     case 'number':
     case 'choice':
+    case 'plane':
       return [''];
     case 'matrix':
       return Array(spec.rows * spec.cols).fill('');
@@ -262,5 +358,24 @@ export function referenceValues(spec: AnswerSpec): string[] {
       return spec.example.flat();
     case 'general':
       return spec.example.x0.map((x, i) => [x, ...spec.example.vecs.map((v, k) => `(${v[i]})*c${k + 1}`)].join(' + '));
+    case 'plane':
+      return [[...spec.vars.map((v, i) => `(${spec.value[i]})*${v}`), `(${spec.value[spec.vars.length]})`].join(' + ') + ' = 0'];
   }
+}
+
+/** Показывать ли поле при текущих ответах (условные поля: «если пересекаются — найти точку»). */
+export function isShown(spec: AnswerSpec, values: string[][]): boolean {
+  return !spec.showIf || values[spec.showIf.answer]?.[0] === spec.showIf.value;
+}
+
+/**
+ * Проверка всей задачи. Скрытое условное поле заполнять не нужно — оно засчитывается;
+ * поле без ответа (na), открытое неверным выбором, — неверно (сам выбор тоже будет неверным).
+ */
+export function checkProblem(answers: AnswerSpec[], values: string[][], mistakes: Mistake[] = []): CheckResult[] {
+  return answers.map((spec, i) => {
+    if (!isShown(spec, values)) return { status: 'correct' };
+    if (spec.na) return { status: 'wrong' };
+    return checkAnswer(spec, values[i] ?? [], mistakes, i);
+  });
 }

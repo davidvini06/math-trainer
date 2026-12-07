@@ -5,7 +5,7 @@ import { MistakeNote, SolutionSteps } from '../components/ProblemSolver';
 import { RichText } from '../components/RichText';
 import { useBank, type Bank } from '../data/bank';
 import { TASK_TYPES, WORKS, workById } from '../data/taskTypes';
-import { checkAnswer, initialValues } from '../lib/check';
+import { checkProblem, initialValues } from '../lib/check';
 import { clock } from '../lib/format';
 import { Rng } from '../lib/random';
 import { makeMock } from '../lib/select';
@@ -15,7 +15,7 @@ import { useAppState } from '../state/AppStateContext';
 
 /** Баллы за задачу: доля верных ответов от баллов задачи (ориентировочно, с шагом 0,5). */
 export function gradeTask(problem: BankProblem, inputs: string[][] | undefined, points: number) {
-  const results = problem.answers.map((spec, i) => checkAnswer(spec, inputs?.[i] ?? [], problem.mistakes, i));
+  const results = checkProblem(problem.answers, inputs ?? problem.answers.map(initialValues), problem.mistakes);
   const correct = results.filter((r) => r.status === 'correct').length;
   const score = Math.round((points * correct * 2) / problem.answers.length) / 2;
   return { results, correct, score, full: correct === problem.answers.length };
@@ -85,6 +85,7 @@ function MockStart({ bank }: { bank: Bank }) {
         {work && (
           <>
             <p><strong>{work.title}</strong> — {work.total} баллов: {work.slots.map((s) => s.points).join(' + ')}.</p>
+            {work.note && <p className="muted small">{work.note}</p>}
             <div className="field-row">
               <label className="field-label" htmlFor="mock-min">Время</label>
               <select id="mock-min" value={minutes} onChange={(e) => setMinutes(Number(e.target.value))}>

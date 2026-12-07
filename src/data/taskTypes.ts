@@ -37,6 +37,19 @@ export const TYPE_CHAPTER: Record<string, string> = {
   'gauss-unique': 'slae',
   'gauss-inconsistent': 'slae',
   fsr: 'fsr',
+  'vec-length': 'dot',
+  'tetra-volume': 'cross-triple',
+  'tetra-height': 'cross-triple',
+  'tetra-face-area': 'cross-triple',
+  'sym-point-line': 'line2d',
+  'dist-point-line': 'line2d',
+  'line-plane': 'line-plane',
+  'plane-perp-two': 'planes',
+  'plane-three-points': 'planes',
+  'plane-point-line': 'planes',
+  'plane-two-points-perp': 'planes',
+  'plane-parallel-vec-perp': 'planes',
+  'proj-point-plane': 'line-plane',
 };
 
 export interface WorkSlot {
@@ -75,6 +88,21 @@ export const WORKS: Work[] = [
       { n: 3, points: 3, types: ['cramer-3'], variations: [] },
       { n: 4, points: 3, types: ['gauss'], variations: ['gauss-unique', 'gauss-inconsistent'] },
       { n: 5, points: 3, types: ['fsr'], variations: [], linkedTo: 4 },
+    ],
+  },
+  {
+    id: 2,
+    title: 'КР2. Векторы, прямая и плоскость',
+    short: 'КР2',
+    total: 15,
+    minutes: 90,
+    note: 'В примере варианта баллы не указаны; по календарному плану КР2 — 15 баллов, считаем по 3 за задачу.',
+    slots: [
+      { n: 1, points: 3, types: ['vec-length'], variations: [] },
+      { n: 2, points: 3, types: ['tetra-volume'], variations: ['tetra-height', 'tetra-face-area'] },
+      { n: 3, points: 3, types: ['sym-point-line'], variations: ['dist-point-line'] },
+      { n: 4, points: 3, types: ['line-plane'], variations: [] },
+      { n: 5, points: 3, types: ['plane-perp-two'], variations: ['plane-three-points', 'plane-point-line', 'plane-two-points-perp', 'plane-parallel-vec-perp'] },
     ],
   },
 ];

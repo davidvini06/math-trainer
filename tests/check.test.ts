@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { checkAnswer, parseLinear } from '../src/lib/check';
+import { checkAnswer, checkProblem, parseEquation, parseLinear } from '../src/lib/check';
 import { normalize, parseIndexList, parseMatrixText, parseNumber } from '../src/lib/parse';
-import type { ChoiceSpec, FsrSpec, GeneralSpec, MatrixSpec, MinorSpec, Mistake, NumberSpec, VectorSpec } from '../src/lib/types';
+import type { AnswerSpec, ChoiceSpec, FsrSpec, GeneralSpec, MatrixSpec, MinorSpec, Mistake, NumberSpec, PlaneSpec, VectorSpec } from '../src/lib/types';
 
 const num = (value: string, exact = true, approx = Number(value)): NumberSpec => ({ kind: 'number', label: 'x', value, exact, approx, tex: value });
 
@@ -158,5 +158,58 @@ describe('ФСР', () => {
     expect(checkAnswer(spec, ['-1', '1', '0', '-2', '2', '0']).status).toBe('wrong');
     expect(checkAnswer(spec, ['-1', '1', '0']).status).toBe('wrong');
     expect(checkAnswer(spec, ['-1', '1', '0', '1', '0', '1', '0', '1', '1']).status).toBe('wrong');
+  });
+});
+
+describe('уравнение плоскости и прямой', () => {
+  const plane: PlaneSpec = { kind: 'plane', label: 'P', vars: ['x', 'y', 'z'], value: ['2', '-1', '3', '-5'], tex: '2x - y + 3z - 5 = 0' };
+  const line: PlaneSpec = { kind: 'plane', label: 'l', vars: ['x', 'y'], value: ['2', '-1', '1'], tex: '2x - y + 1 = 0' };
+
+  it('разбирает линейные уравнения в любой форме', () => {
+    const p = parseEquation('2(x - 1) + 3z = y + 3', ['x', 'y', 'z']);
+    expect(p.ok && p.coeffs.map(String).concat(String(p.constant))).toEqual(['2', '-1', '3', '-5']);
+    expect(parseEquation('xy + z = 1', ['x', 'y', 'z']).ok).toBe(false);
+    expect(parseEquation('x^2 + y = 0', ['x', 'y', 'z']).ok).toBe(false);
+    expect(parseEquation('x = y = z', ['x', 'y', 'z']).ok).toBe(false);
+    expect(parseEquation('5 = 0', ['x', 'y', 'z']).ok).toBe(false);
+    expect(parseEquation('2x + t = 0', ['x', 'y', 'z']).ok).toBe(false);
+  });
+
+  it('принимает любое пропорциональное уравнение, отвергает другие', () => {
+    for (const s of ['2x - y + 3z - 5 = 0', '2x-y+3z=5', '-4x + 2y - 6z + 10 = 0', '2(x - 1) - (y + 0) + 3(z - 1) = 0', 'x - y/2 + 1,5z - 2,5 = 0', '2х - у + 3z - 5']) {
+      expect(checkAnswer(plane, [s]).status, s).toBe('correct');
+    }
+    const shifted = checkAnswer(plane, ['2x - y + 3z + 5 = 0']);
+    expect(shifted.status).toBe('wrong');
+    expect(shifted.message).toContain('нормальный вектор верный');
+    expect(checkAnswer(plane, ['2x + y + 3z - 5 = 0']).status).toBe('wrong');
+    expect(checkAnswer(plane, ['0 = 0']).status).toBe('invalid');
+    expect(checkAnswer(plane, ['']).status).toBe('empty');
+  });
+
+  it('прямая на плоскости: y = 2x + 1', () => {
+    for (const s of ['2x - y + 1 = 0', 'y = 2x + 1', '4x = 2y - 2']) expect(checkAnswer(line, [s]).status, s).toBe('correct');
+    expect(checkAnswer(line, ['y = 2x - 1']).status).toBe('wrong');
+  });
+
+  it('ошибочный эталон-плоскость распознаётся с точностью до множителя', () => {
+    const m: Mistake = { answer: 0, id: 'cross-j', title: 't', explanation: 'e', value: ['2', '1', '3', '-7'] };
+    expect(checkAnswer(plane, ['-4x - 2y - 6z + 14 = 0'], [m]).mistake?.id).toBe('cross-j');
+  });
+});
+
+describe('условные поля', () => {
+  const choice: ChoiceSpec = { kind: 'choice', label: 'c', tex: '', value: 'parallel', options: [{ id: 'intersect', label: 'a' }, { id: 'parallel', label: 'b' }] };
+  const na: AnswerSpec = { kind: 'number', label: 'sin', value: '0', approx: 0, exact: true, tex: '', showIf: { answer: 0, value: 'intersect' }, na: true };
+
+  it('скрытое поле засчитывается, открытое неверным выбором — нет', () => {
+    expect(checkProblem([choice, na], [['parallel'], ['']]).map((r) => r.status)).toEqual(['correct', 'correct']);
+    expect(checkProblem([choice, na], [['intersect'], ['1/3']]).map((r) => r.status)).toEqual(['wrong', 'wrong']);
+  });
+
+  it('ошибочный эталон с корнем сравнивается численно', () => {
+    const spec = num('2', true, 2);
+    const m: Mistake = { answer: 0, id: 'no-sqrt', title: 't', explanation: 'e', value: 'sqrt(13)' };
+    expect(checkAnswer(spec, ['√13'], [m]).mistake?.id).toBe('no-sqrt');
   });
 });

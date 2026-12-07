@@ -2,14 +2,19 @@
  * Главы «Учебника». Сначала картинка (интерактивная модель), потом формула.
  * Обязательные секции каждой главы проверяет tests/content.test.ts.
  * Тон: умный друг-старшекурсник; термины и формулы — строго в той форме, как их ждут на КР.
+ * Главы блока «Векторы и геометрия» — в chaptersVectors.ts.
  */
+import { VECTOR_CHAPTERS } from './chaptersVectors';
+
 export type SimId =
   | 'matmul' | 'matmul-cube'
   | 'transform2d' | 'transform3d'
   | 'transpose' | 'inverse2d' | 'cofactor'
   | 'rank-span' | 'echelon'
   | 'lines2' | 'planes3' | 'cramer2d'
-  | 'solution-space';
+  | 'solution-space'
+  | 'dot2d' | 'combo-length' | 'cross3d' | 'triple3d'
+  | 'reflect2d' | 'plane-perp3d' | 'line-plane3d';
 
 export type Block =
   | { type: 'h'; text: string }
@@ -56,7 +61,7 @@ export const BLOCKS: Record<Chapter['block'], string> = {
 
 const r = String.raw;
 
-export const CHAPTERS: Chapter[] = [
+const MATRIX_CHAPTERS: Chapter[] = [
   // ───────────────────────── умножение ─────────────────────────
   {
     id: 'matmul',
@@ -293,6 +298,8 @@ export const CHAPTERS: Chapter[] = [
     practice: ['fsr'],
   },
 ];
+
+export const CHAPTERS: Chapter[] = [...MATRIX_CHAPTERS, ...VECTOR_CHAPTERS];
 
 export function chapterById(id: string): Chapter | undefined {
   return CHAPTERS.find((c) => c.id === id);

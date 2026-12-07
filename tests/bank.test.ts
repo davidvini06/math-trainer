@@ -9,7 +9,7 @@ import { indexBank } from '../src/data/bank';
 import { TASK_TYPES, TYPE_CHAPTER, WORKS } from '../src/data/taskTypes';
 import { MISTAKE_NAMES } from '../src/data/mistakes';
 import { CHAPTERS } from '../src/learn/chapters';
-import { checkAnswer, referenceValues } from '../src/lib/check';
+import { checkAnswer, checkProblem, initialValues, referenceValues } from '../src/lib/check';
 import { Rng } from '../src/lib/random';
 import { makeMock } from '../src/lib/select';
 import type { AnswerSpec, BankProblem } from '../src/lib/types';
@@ -30,6 +30,7 @@ function expectTex(text: string, where: string) {
 function corrupt(spec: AnswerSpec, values: string[]): string[] {
   if (spec.kind === 'choice') return [spec.options.find((o) => o.id !== spec.value)!.id];
   if (spec.kind === 'minor') return ['1', '1'];
+  if (spec.kind === 'plane') return [`${values[0]} + 1`];
   const next = [...values];
   next[0] = `(${next[0]}) + 1`;
   return next;
@@ -59,6 +60,7 @@ describe('банк задач', () => {
   it('эталонный ответ проходит проверку, искажённый — нет', () => {
     for (const p of all) {
       p.answers.forEach((spec, i) => {
+        if (spec.na) return;
         const ref = referenceValues(spec);
         expect(checkAnswer(spec, ref, p.mistakes, i).status, `${p.id} ответ ${i}`).toBe('correct');
         expect(checkAnswer(spec, corrupt(spec, ref), p.mistakes, i).status, `${p.id} ответ ${i} (искажённый)`).not.toBe('correct');
@@ -71,7 +73,8 @@ describe('банк задач', () => {
     for (const p of all) {
       for (const m of p.mistakes) {
         const spec = p.answers[m.answer];
-        const values = Array.isArray(m.value) ? (m.value as (string | string[])[]).flat() : [m.value];
+        const values = spec.kind === 'plane' ? referenceValues({ ...spec, value: m.value as string[] })
+          : Array.isArray(m.value) ? (m.value as (string | string[])[]).flat() : [m.value];
         const r = checkAnswer(spec, values, p.mistakes, m.answer);
         expect(r.status, `${p.id}: ${m.id}`).toBe('wrong');
         expect(r.mistake?.id, `${p.id}: ${m.id}`).toBe(m.id);
@@ -86,7 +89,8 @@ describe('банк задач', () => {
     for (const p of all) {
       const steps = p.steps.join('\n');
       for (const spec of p.answers) {
-        if (spec.kind === 'matrix' || spec.kind === 'general') expect(steps, `${p.id}: ${spec.label}`).toContain(spec.tex);
+        if (spec.na) continue;
+        if (spec.kind === 'matrix' || spec.kind === 'general' || spec.kind === 'plane') expect(steps, `${p.id}: ${spec.label}`).toContain(spec.tex);
         if (spec.kind === 'number') expect(steps, `${p.id}: ${spec.label}`).toMatch(new RegExp(`= ${spec.tex.replace(/[\\^$.*+?()[\]{}|-]/g, '\\$&')}(?![0-9])`));
         if (spec.kind === 'vector') spec.value.forEach((v) => expect(steps, `${p.id}: ${spec.label}`).toContain(`= ${v}`));
         if (spec.kind === 'fsr') spec.example.forEach((v) => expect(steps, p.id).toContain(`\\begin{pmatrix} ${v.join(' \\\\ ')} \\end{pmatrix}`));
@@ -103,6 +107,36 @@ describe('банк задач', () => {
       p.steps.forEach((s, i) => expectTex(s, `${p.id}: шаг ${i + 1}`));
       p.answers.forEach((a) => expect(() => katex.renderToString(a.tex, { throwOnError: true }), `${p.id}: ответ`).not.toThrow());
       p.mistakes.forEach((m) => expectTex(m.explanation, `${p.id}: ${m.id}`));
+    }
+  });
+
+  it('условные поля: эталон целиком верен; поле без ответа открывается только неверным выбором', () => {
+    let conditional = 0;
+    for (const p of all) {
+      const ref = p.answers.map((a) => (a.na ? initialValues(a) : referenceValues(a)));
+      expect(checkProblem(p.answers, ref, p.mistakes).every((r) => r.status === 'correct'), p.id).toBe(true);
+      for (const spec of p.answers) {
+        if (!spec.showIf) continue;
+        conditional++;
+        const choice = p.answers[spec.showIf.answer];
+        expect(choice.kind, p.id).toBe('choice');
+        if (spec.na) expect(choice.kind === 'choice' && choice.value !== spec.showIf.value, `${p.id}: na при верном выборе`).toBe(true);
+        else expect(choice.kind === 'choice' && choice.value === spec.showIf.value, `${p.id}: ответ скрыт при верном выборе`).toBe(true);
+      }
+      // в вариантах без пересечения выбор «пересекает» открывает поля и даёт неверный ответ
+      const choiceIdx = p.answers.findIndex((a) => a.kind === 'choice');
+      if (p.answers.some((a) => a.na) && choiceIdx >= 0) {
+        const wrong = ref.map((v, i) => (i === choiceIdx ? [p.answers.find((a) => a.showIf)!.showIf!.value] : v));
+        expect(checkProblem(p.answers, wrong, p.mistakes).some((r) => r.status === 'wrong'), p.id).toBe(true);
+      }
+    }
+    expect(conditional).toBeGreaterThan(0);
+  });
+
+  it('у варианта с выбором число полей не зависит от ответа', () => {
+    for (const t of Object.keys(TASK_TYPES)) {
+      const sizes = new Set((bank.byType.get(t) ?? []).map((p) => p.answers.map((a) => a.kind).join(',')));
+      if ((bank.byType.get(t) ?? []).some((p) => p.answers.some((a) => a.showIf))) expect(sizes.size, t).toBe(1);
     }
   });
 

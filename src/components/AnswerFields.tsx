@@ -1,5 +1,5 @@
 import { useRef, type ClipboardEvent, type KeyboardEvent } from 'react';
-import type { CheckResult } from '../lib/check';
+import { isShown, type CheckResult } from '../lib/check';
 import { parseMatrixText } from '../lib/parse';
 import type { AnswerSpec } from '../lib/types';
 import { RichText } from './RichText';
@@ -123,7 +123,14 @@ function TextField({ values, onChange, onSubmit, result, disabled, idPrefix, aut
 export function AnswerInput({ spec, ...p }: FieldProps & { spec: AnswerSpec }) {
   switch (spec.kind) {
     case 'number':
-      return <TextField {...p} placeholder="например, 3/2 или -1,5" />;
+      return <TextField {...p} placeholder="например, 3/2, -1,5 или 2√3" />;
+    case 'plane':
+      return (
+        <div className="plane-input">
+          <TextField {...p} wide placeholder={spec.vars.length === 3 ? 'например, 2x - y + 3z - 5 = 0' : 'например, 3x - 4y + 1 = 0'} />
+          <div className="muted small">Любое уравнение той же {spec.vars.length === 3 ? 'плоскости' : 'прямой'}: можно не сокращать и не раскрывать скобки.</div>
+        </div>
+      );
     case 'matrix':
       return <Grid {...p} rows={spec.rows} cols={spec.cols} />;
     case 'vector':
@@ -202,6 +209,7 @@ export function AnswerFields({ answers, values, onChange, results, disabled, onS
   return (
     <div className="answer-fields">
       {answers.map((spec, i) => {
+        if (!isShown(spec, values)) return null;
         const res = results?.[i];
         return (
           <div className="answer-block" key={i}>

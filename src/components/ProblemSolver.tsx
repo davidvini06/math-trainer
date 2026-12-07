@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { checkAnswer, initialValues, type CheckResult } from '../lib/check';
+import { checkProblem, initialValues, type CheckResult } from '../lib/check';
 import type { BankProblem, Mistake } from '../lib/types';
 import { AnswerFields } from './AnswerFields';
 import { HotkeyBar, useOptionHotkeys } from './Hotkeys';
@@ -23,7 +23,7 @@ export function SolutionSteps({ problem }: { problem: BankProblem }) {
       </ol>
       <div className="final-answer">
         <div className="muted">Ответ:</div>
-        {problem.answers.map((a, i) => (
+        {problem.answers.map((a, i) => !a.na && (
           <div key={i} className="answer-line">
             <span className="muted small">{a.label}: </span>
             <Formula tex={a.tex} display={false} />
@@ -58,7 +58,7 @@ export function ProblemSolver({ problem, onAttempt, onNext, onChapter, head }: {
 
   const check = () => {
     if (allCorrect) { onNext(); return; }
-    const res = problem.answers.map((spec, i) => checkAnswer(spec, values[i] ?? [], problem.mistakes, i));
+    const res = checkProblem(problem.answers, values, problem.mistakes);
     setResults(res);
     const complete = res.every((r) => r.status === 'correct' || r.status === 'wrong');
     // в статистику идёт первая полная попытка (до подсмотренного решения)

@@ -3,6 +3,13 @@ import { Formula, RichText } from '../components/RichText';
 import { TASK_TYPES } from '../data/taskTypes';
 import { BLOCKS, CHAPTERS, type Block, type Chapter, type QuizItem, type SimId } from '../learn/chapters';
 import { CofactorSim } from '../learn/sims/CofactorSim';
+import { ComboLengthSim } from '../learn/sims/ComboLengthSim';
+import { Cross3DSim } from '../learn/sims/Cross3DSim';
+import { Dot2DSim } from '../learn/sims/Dot2DSim';
+import { LinePlaneSim } from '../learn/sims/LinePlaneSim';
+import { PlanePerpSim } from '../learn/sims/PlanePerpSim';
+import { Reflect2DSim } from '../learn/sims/Reflect2DSim';
+import { TripleSim } from '../learn/sims/TripleSim';
 import { Cramer2DSim } from '../learn/sims/Cramer2DSim';
 import { EchelonSim } from '../learn/sims/EchelonSim';
 import { Inverse2DSim } from '../learn/sims/Inverse2DSim';
@@ -32,6 +39,13 @@ export const SIMS: Record<SimId, ComponentType> = {
   planes3: Planes3Sim,
   cramer2d: Cramer2DSim,
   'solution-space': SolutionSpaceSim,
+  dot2d: Dot2DSim,
+  'combo-length': ComboLengthSim,
+  cross3d: Cross3DSim,
+  triple3d: TripleSim,
+  reflect2d: Reflect2DSim,
+  'plane-perp3d': PlanePerpSim,
+  'line-plane3d': LinePlaneSim,
 };
 
 const LAST_KEY = 'math-trainer:learn-chapter';

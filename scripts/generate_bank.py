@@ -18,12 +18,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from bank import kr1  # noqa: E402
+from bank import kr1, kr2  # noqa: E402
 from bank.common import rng_for  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "src" / "data" / "bank"
-MODULES = {"kr1": kr1}
+MODULES = {"kr1": kr1, "kr2": kr2}
 MAX_ATTEMPTS = 400
 
 

@@ -113,6 +113,21 @@ export const THEORY: TheoryCard[] = [
     question: 'Взаимное расположение прямой и плоскости; угол между ними',
     answer: r`Прямая с направляющим $\vec s$ через точку $M_0$, плоскость с нормалью $\vec n$. Если $\vec n\cdot\vec s \ne 0$ — пересекает, $\sin\varphi = \dfrac{|\vec n\cdot\vec s|}{|\vec n||\vec s|}$. Если $\vec n\cdot\vec s = 0$: $M_0$ лежит в плоскости — прямая лежит в плоскости, иначе — параллельна.`,
   },
+  {
+    id: 'plane-eq', block: 'vectors', kind: 'know',
+    question: 'Уравнения плоскости: через точку и нормаль, общее, через три точки',
+    answer: r`$$\boxed{A(x - x_0) + B(y - y_0) + C(z - z_0) = 0}$$ $\vec n = (A; B; C)$ — нормаль. Общее: $Ax + By + Cz + D = 0$. Через три точки: $\begin{vmatrix} x - x_1 & y - y_1 & z - z_1\\ x_2 - x_1 & y_2 - y_1 & z_2 - z_1\\ x_3 - x_1 & y_3 - y_1 & z_3 - z_1\end{vmatrix} = 0$. Плоскости $\perp \iff \vec n_1\cdot\vec n_2 = 0$, $\parallel \iff \vec n_1\parallel\vec n_2$.`,
+  },
+  {
+    id: 'line-space', block: 'vectors', kind: 'know',
+    question: 'Уравнения прямой в пространстве: каноническое, параметрическое, через две точки',
+    answer: r`$$\frac{x - x_0}{l} = \frac{y - y_0}{m} = \frac{z - z_0}{p},\qquad x = x_0 + lt,\ y = y_0 + mt,\ z = z_0 + pt$$ $\vec s = (l; m; p)$ — направляющий вектор. Через две точки: $\vec s = \overrightarrow{M_1M_2}$, $\frac{x - x_1}{x_2 - x_1} = \frac{y - y_1}{y_2 - y_1} = \frac{z - z_1}{z_2 - z_1}$.`,
+  },
+  {
+    id: 'projection', block: 'vectors', kind: 'derive', exam: 'задача 3',
+    question: 'Как найти ортогональную проекцию точки на плоскость (и симметричную точку)?',
+    answer: r`1) Прямая через $M(x_0; y_0; z_0)$ по нормали: $x = x_0 + At$, $y = y_0 + Bt$, $z = z_0 + Ct$. 2) Подставить в $Ax + By + Cz + D = 0$: $t = -\dfrac{Ax_0 + By_0 + Cz_0 + D}{A^2 + B^2 + C^2}$. 3) Точка при этом $t$ — проекция $P$. Симметричная точка: $M' = 2P - M$. Проверка: $P$ удовлетворяет уравнению плоскости.`,
+  },
   // ───────────── пределы ─────────────
   {
     id: 'remarkable-1', block: 'limits', kind: 'know',

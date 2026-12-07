@@ -33,9 +33,15 @@ def frac(x) -> Fraction:
     return Fraction(int(x.p), int(x.q))
 
 
+def exact(x):
+    """Точное значение: десятичные дроби → рациональные, а радикалы не трогаем (nsimplify превращает √(153 − 36√2) в степени)."""
+    x = sp.sympify(x)
+    return sp.nsimplify(x) if x.has(sp.Float) else x
+
+
 def sstr(x) -> str:
     """Число для JSON-ответа: '3/2', '-1', 'sqrt(3)'. Понимает mathjs."""
-    x = sp.nsimplify(x) if not isinstance(x, (int, Fraction)) else x
+    x = exact(x) if not isinstance(x, (int, Fraction)) else x
     if isinstance(x, Fraction):
         return str(x.numerator) if x.denominator == 1 else f"{x.numerator}/{x.denominator}"
     if isinstance(x, int):
@@ -61,7 +67,7 @@ def is_rational(x) -> bool:
 
 
 def number_spec(label: str, value, **extra) -> dict:
-    v = sp.nsimplify(sp.sympify(value)) if not isinstance(value, Fraction) else sp.Rational(value.numerator, value.denominator)
+    v = exact(value) if not isinstance(value, Fraction) else sp.Rational(value.numerator, value.denominator)
     spec = {"kind": "number", "label": label, "value": sstr(v), "approx": float(sp.N(v, 30)), "exact": bool(v.is_rational), "tex": tnum(v)}
     spec.update(extra)
     return spec

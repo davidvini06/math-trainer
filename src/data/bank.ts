@@ -5,6 +5,7 @@ import { TASK_TYPES } from './taskTypes';
 
 const LOADERS: Record<string, () => Promise<{ default: string }>> = {
   kr1: () => import('virtual:bank/kr1'),
+  kr2: () => import('virtual:bank/kr2'),
 };
 
 const cache = new Map<string, Promise<BankProblem[]>>();

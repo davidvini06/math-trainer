@@ -75,5 +75,96 @@
   "title": "Размерность пространства решений и ФСР",
   "variation": false,
   "file": "kr1"
+ },
+ "vec-length": {
+  "kr": 2,
+  "topic": "Векторы",
+  "title": "Длина вектора $\\alpha\\vec a + \\beta\\vec b$",
+  "variation": false,
+  "file": "kr2"
+ },
+ "tetra-volume": {
+  "kr": 2,
+  "topic": "Векторы",
+  "title": "Объём тетраэдра",
+  "variation": false,
+  "file": "kr2"
+ },
+ "tetra-height": {
+  "kr": 2,
+  "topic": "Векторы",
+  "title": "Высота тетраэдра",
+  "variation": true,
+  "file": "kr2"
+ },
+ "tetra-face-area": {
+  "kr": 2,
+  "topic": "Векторы",
+  "title": "Площадь грани тетраэдра",
+  "variation": true,
+  "file": "kr2"
+ },
+ "sym-point-line": {
+  "kr": 2,
+  "topic": "Прямая на плоскости",
+  "title": "Точка, симметричная относительно прямой",
+  "variation": false,
+  "file": "kr2"
+ },
+ "dist-point-line": {
+  "kr": 2,
+  "topic": "Прямая на плоскости",
+  "title": "Расстояние от точки до прямой",
+  "variation": true,
+  "file": "kr2"
+ },
+ "line-plane": {
+  "kr": 2,
+  "topic": "Прямая и плоскость",
+  "title": "Взаимное расположение прямой и плоскости",
+  "variation": false,
+  "file": "kr2"
+ },
+ "plane-perp-two": {
+  "kr": 2,
+  "topic": "Плоскость",
+  "title": "Плоскость через точку $\\perp$ двум плоскостям",
+  "variation": false,
+  "file": "kr2"
+ },
+ "plane-three-points": {
+  "kr": 2,
+  "topic": "Плоскость",
+  "title": "Плоскость через три точки",
+  "variation": true,
+  "file": "kr2"
+ },
+ "plane-point-line": {
+  "kr": 2,
+  "topic": "Плоскость",
+  "title": "Плоскость через точку и прямую",
+  "variation": true,
+  "file": "kr2"
+ },
+ "plane-two-points-perp": {
+  "kr": 2,
+  "topic": "Плоскость",
+  "title": "Плоскость через две точки $\\perp$ плоскости",
+  "variation": true,
+  "file": "kr2"
+ },
+ "plane-parallel-vec-perp": {
+  "kr": 2,
+  "topic": "Плоскость",
+  "title": "Плоскость $\\parallel$ вектору и $\\perp$ плоскости",
+  "variation": true,
+  "file": "kr2"
+ },
+ "proj-point-plane": {
+  "kr": "exam",
+  "topic": "Плоскость",
+  "title": "Проекция точки на плоскость (экзамен)",
+  "variation": false,
+  "file": "kr2"
  }
 }

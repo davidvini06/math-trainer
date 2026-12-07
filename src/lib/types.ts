@@ -5,6 +5,10 @@ interface SpecBase {
   label: string;
   /** Правильный ответ в LaTeX — для показа после проверки. */
   tex: string;
+  /** Поле показывается, только если в ответе answer (выбор) выбран value: «если пересекаются — найти точку». */
+  showIf?: { answer: number; value: string };
+  /** Поле в этом варианте не имеет ответа (например, точки пересечения нет). Есть только затем, чтобы число полей не подсказывало ответ. */
+  na?: boolean;
 }
 
 /** Число. exact: рациональное — сравнение точное; иначе — численное с допуском 1e-6. */
@@ -24,7 +28,13 @@ export interface MinorSpec extends SpecBase { kind: 'minor'; matrix: string[][];
 /** Фундаментальная система решений Ax = 0. */
 export interface FsrSpec extends SpecBase { kind: 'fsr'; n: number; A: string[][]; dim: number; example: string[][] }
 
-export type AnswerSpec = NumberSpec | MatrixSpec | VectorSpec | ChoiceSpec | GeneralSpec | MinorSpec | FsrSpec;
+/**
+ * Линейное уравнение: плоскость Ax + By + Cz + D = 0 (vars = x, y, z) или прямая на плоскости (vars = x, y).
+ * value — коэффициенты при vars и свободный член; верен любой пропорциональный ответ.
+ */
+export interface PlaneSpec extends SpecBase { kind: 'plane'; vars: string[]; value: string[] }
+
+export type AnswerSpec = NumberSpec | MatrixSpec | VectorSpec | ChoiceSpec | GeneralSpec | MinorSpec | FsrSpec | PlaneSpec;
 export type AnswerKind = AnswerSpec['kind'];
 
 /** Типичная ошибка: если неверный ответ совпал с value, показываем объяснение. */

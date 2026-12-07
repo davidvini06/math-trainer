@@ -432,6 +432,8 @@ kbd { font: 600 0.72rem ui-monospace, SFMono-Regular, Menlo, monospace; padding:
 .violet-text { color: var(--accent-2); }
 .red-text { color: var(--bad); }
 .muted-text { color: var(--muted); }
+.green-text { color: var(--ok); }
+.yellow-text { color: #f5b942; }
 
 /* практика */
 .work-tabs { margin-top: 10px; }
