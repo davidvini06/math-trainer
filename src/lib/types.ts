@@ -37,7 +37,14 @@ export interface FsrSpec extends SpecBase { kind: 'fsr'; n: number; A: string[][
  */
 export interface PlaneSpec extends SpecBase { kind: 'plane'; vars: string[]; value: string[] }
 
-export type AnswerSpec = NumberSpec | MatrixSpec | VectorSpec | ChoiceSpec | GeneralSpec | MinorSpec | FsrSpec | PlaneSpec;
+/**
+ * Выражение от vars (производная, правая часть уравнения касательной). value — эталон в синтаксисе mathjs;
+ * верен любой ответ, совпадающий с эталоном в точках points (там эталон определён и конечен).
+ * prefix — LaTeX перед полем: «y' =».
+ */
+export interface ExprSpec extends SpecBase { kind: 'expr'; vars: string[]; value: string; points: number[][]; prefix: string }
+
+export type AnswerSpec = NumberSpec | MatrixSpec | VectorSpec | ChoiceSpec | GeneralSpec | MinorSpec | FsrSpec | PlaneSpec | ExprSpec;
 export type AnswerKind = AnswerSpec['kind'];
 
 /** Типичная ошибка: если неверный ответ совпал с value, показываем объяснение. */

@@ -6,7 +6,8 @@
  */
 import { det, isZero, mulVec, rank, submatrix, toF, ZERO, type FMatrix } from './linalg';
 import { frac, mf, normalize, numberMatches, parseIndexList, parseNumber, type Frac } from './parse';
-import type { AnswerSpec, FsrSpec, GeneralSpec, MatrixSpec, MinorSpec, Mistake, NumberSpec, PlaneSpec, VectorSpec } from './types';
+import { compileExpr, sameAt } from './expr';
+import type { AnswerSpec, ExprSpec, FsrSpec, GeneralSpec, MatrixSpec, MinorSpec, Mistake, NumberSpec, PlaneSpec, VectorSpec } from './types';
 
 export type CheckStatus = 'correct' | 'wrong' | 'invalid' | 'empty';
 
@@ -276,6 +277,15 @@ function planeCheck(spec: PlaneSpec, raw: string): CheckResult {
 
 // ───────────── сравнение с «ошибочным эталоном» ─────────────
 
+function exprCheck(spec: ExprSpec, raw: string): CheckResult {
+  if (raw.trim() === '') return { status: 'empty' };
+  const input = compileExpr(raw, spec.vars);
+  if (!input.ok) return { status: 'invalid', message: input.error };
+  const ref = compileExpr(spec.value, spec.vars);
+  if (!ref.ok) return { status: 'invalid', message: 'ошибка в эталоне' };
+  return { status: sameAt(input.at, ref.at, spec.points) ? 'correct' : 'wrong' };
+}
+
 function matchesValue(spec: AnswerSpec, values: string[], value: Mistake['value']): boolean {
   const same = (raw: string, v: string) => {
     const p = parseNumber(raw);
@@ -291,6 +301,11 @@ function matchesValue(spec: AnswerSpec, values: string[], value: Mistake['value'
       return Array.isArray(value) && (value as string[]).every((v, i) => same(values[i] ?? '', v));
     case 'matrix':
       return Array.isArray(value) && (value as string[][]).flat().every((v, i) => same(values[i] ?? '', v));
+    case 'expr': {
+      const a = compileExpr(values[0] ?? '', spec.vars);
+      const b = typeof value === 'string' ? compileExpr(value, spec.vars) : null;
+      return a.ok && !!b?.ok && sameAt(a.at, b.at, spec.points);
+    }
     case 'plane': {
       const p = parseEquation(values[0] ?? '', spec.vars);
       return p.ok && Array.isArray(value) && proportional([...p.coeffs, p.constant], (value as string[]).map(frac));
@@ -327,6 +342,9 @@ export function checkAnswer(spec: AnswerSpec, values: string[], mistakes: Mistak
     case 'plane':
       res = planeCheck(spec, values[0] ?? '');
       break;
+    case 'expr':
+      res = exprCheck(spec, values[0] ?? '');
+      break;
   }
   if (res.status === 'wrong') {
     const m = mistakes.find((mk) => mk.answer === index && matchesValue(spec, values, mk.value));
@@ -341,6 +359,7 @@ export function initialValues(spec: AnswerSpec): string[] {
     case 'number':
     case 'choice':
     case 'plane':
+    case 'expr':
       return [''];
     case 'matrix':
       return Array(spec.rows * spec.cols).fill('');
@@ -360,6 +379,7 @@ export function referenceValues(spec: AnswerSpec): string[] {
   switch (spec.kind) {
     case 'number':
     case 'choice':
+    case 'expr':
       return [spec.value];
     case 'matrix':
       return spec.value.flat();

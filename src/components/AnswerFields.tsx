@@ -1,8 +1,9 @@
 import { useRef, type ClipboardEvent, type KeyboardEvent } from 'react';
 import { isShown, type CheckResult } from '../lib/check';
 import { parseMatrixText } from '../lib/parse';
-import type { AnswerSpec } from '../lib/types';
-import { RichText } from './RichText';
+import { previewTex } from '../lib/expr';
+import type { AnswerSpec, ExprSpec } from '../lib/types';
+import { Formula, RichText } from './RichText';
 
 interface FieldProps {
   values: string[];
@@ -131,6 +132,8 @@ export function AnswerInput({ spec, ...p }: FieldProps & { spec: AnswerSpec }) {
           <div className="muted small">Любое уравнение той же {spec.vars.length === 3 ? 'плоскости' : 'прямой'}: можно не сокращать и не раскрывать скобки.</div>
         </div>
       );
+    case 'expr':
+      return <ExprField spec={spec} {...p} />;
     case 'matrix':
       return <Grid {...p} rows={spec.rows} cols={spec.cols} />;
     case 'vector':
@@ -232,6 +235,23 @@ export function AnswerFields({ answers, values, onChange, results, disabled, onS
           </div>
         );
       })}
+    </div>
+  );
+}
+
+/** Поле-выражение: «y' =» слева, под полем — как программа поняла ввод (LaTeX). */
+function ExprField({ spec, ...p }: FieldProps & { spec: ExprSpec }) {
+  const tex = p.values[0] ? previewTex(p.values[0], spec.vars) : null;
+  const hint = spec.vars.includes('y') && spec.vars.includes('x') ? 'через x и y' : spec.vars.includes('t') ? 'через t' : 'через x';
+  return (
+    <div className="expr-input">
+      <div className="expr-row">
+        <span className="expr-prefix"><Formula tex={spec.prefix} display={false} /></span>
+        <TextField {...p} wide placeholder={`${hint}: например, 2x·cos(x^2) + e^(3x)/ln 2`} />
+      </div>
+      <div className="muted small expr-preview" tabIndex={-1}>
+        {p.values[0] ? (tex ? <>понял как <Formula tex={tex} display={false} /></> : 'пока не понимаю запись') : 'Можно tg, arctg, ln, sqrt или √, sin^2(x); умножение «*» необязательно. Упрощать ответ не нужно.'}
+      </div>
     </div>
   );
 }

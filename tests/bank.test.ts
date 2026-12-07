@@ -90,7 +90,7 @@ describe('банк задач', () => {
       const steps = p.steps.join('\n');
       for (const spec of p.answers) {
         if (spec.na) continue;
-        if (spec.kind === 'matrix' || spec.kind === 'general' || spec.kind === 'plane') expect(steps, `${p.id}: ${spec.label}`).toContain(spec.tex);
+        if (spec.kind === 'matrix' || spec.kind === 'general' || spec.kind === 'plane' || spec.kind === 'expr') expect(steps, `${p.id}: ${spec.label}`).toContain(spec.tex);
         if (spec.kind === 'number') expect(steps, `${p.id}: ${spec.label}`).toMatch(new RegExp(`= ${spec.tex.replace(/[\\^$.*+?()[\]{}|-]/g, '\\$&')}(?![0-9])`));
         if (spec.kind === 'vector') spec.value.forEach((v) => expect(steps, `${p.id}: ${spec.label}`).toContain(`= ${v}`));
         if (spec.kind === 'fsr') spec.example.forEach((v) => expect(steps, p.id).toContain(`\\begin{pmatrix} ${v.join(' \\\\ ')} \\end{pmatrix}`));

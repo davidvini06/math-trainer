@@ -600,3 +600,20 @@ select { background: var(--bg-2); border: 1px solid var(--border); border-radius
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+.expr-input { display: flex; flex-direction: column; gap: 6px; }
+.expr-row { display: flex; align-items: center; gap: 10px; }
+.expr-row > input, .expr-row > .field { flex: 1; }
+.expr-prefix { white-space: nowrap; }
+.expr-preview { min-height: 1.6em; overflow-x: auto; }
+.bg-accent { background: var(--accent); } .bg-violet { background: var(--accent-2); }
+.bg-green { background: var(--ok); } .bg-yellow { background: var(--warn); }
+.chain-bars { display: flex; flex-direction: column; gap: 6px; }
+.chain-bar-row { display: grid; grid-template-columns: 92px auto 1fr; align-items: center; gap: 8px; font-size: 0.88rem; }
+.chain-bar { display: inline-block; height: 10px; border-radius: 5px; min-width: 2px; }
+.logdiff-bars { display: flex; flex-direction: column; gap: 12px; padding: 18px 12px; }
+.logdiff-row { display: grid; grid-template-columns: 90px 1fr 70px; align-items: center; gap: 12px; }
+.logdiff-track { position: relative; height: 18px; background: rgba(255,255,255,0.04); border-radius: 9px; }
+.logdiff-zero { position: absolute; left: 50%; top: -4px; bottom: -4px; width: 1px; background: var(--muted); }
+.logdiff-bar { position: absolute; top: 3px; height: 12px; border-radius: 6px; transition: left .15s, width .15s; }
+.logdiff-val { text-align: right; font-variant-numeric: tabular-nums; }
+.check-row { display: flex; align-items: center; gap: 8px; cursor: pointer; }

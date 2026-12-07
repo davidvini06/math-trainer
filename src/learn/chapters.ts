@@ -6,6 +6,7 @@
  */
 import { VECTOR_CHAPTERS } from './chaptersVectors';
 import { LIMIT_CHAPTERS } from './chaptersLimits';
+import { DERIV_CHAPTERS } from './chaptersDerivs';
 
 export type SimId =
   | 'matmul' | 'matmul-cube'
@@ -16,7 +17,8 @@ export type SimId =
   | 'solution-space'
   | 'dot2d' | 'combo-length' | 'cross3d' | 'triple3d'
   | 'reflect2d' | 'plane-perp3d' | 'line-plane3d'
-  | 'seq-limit' | 'zoom-limit' | 'e-limit' | 'little-o' | 'continuity';
+  | 'seq-limit' | 'zoom-limit' | 'e-limit' | 'little-o' | 'continuity'
+  | 'secant' | 'chain' | 'log-diff' | 'implicit' | 'higher';
 
 export type Block =
   | { type: 'h'; text: string }
@@ -301,7 +303,7 @@ const MATRIX_CHAPTERS: Chapter[] = [
   },
 ];
 
-export const CHAPTERS: Chapter[] = [...MATRIX_CHAPTERS, ...VECTOR_CHAPTERS, ...LIMIT_CHAPTERS];
+export const CHAPTERS: Chapter[] = [...MATRIX_CHAPTERS, ...VECTOR_CHAPTERS, ...LIMIT_CHAPTERS, ...DERIV_CHAPTERS];
 
 export function chapterById(id: string): Chapter | undefined {
   return CHAPTERS.find((c) => c.id === id);

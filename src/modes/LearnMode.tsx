@@ -12,6 +12,11 @@ import { ZoomLimitSim } from '../learn/sims/ZoomLimitSim';
 import { ELimitSim } from '../learn/sims/ELimitSim';
 import { LittleOSim } from '../learn/sims/LittleOSim';
 import { ContinuitySim } from '../learn/sims/ContinuitySim';
+import { SecantSim } from '../learn/sims/SecantSim';
+import { ChainSim } from '../learn/sims/ChainSim';
+import { LogDiffSim } from '../learn/sims/LogDiffSim';
+import { ImplicitSim } from '../learn/sims/ImplicitSim';
+import { HigherSim } from '../learn/sims/HigherSim';
 import { PlanePerpSim } from '../learn/sims/PlanePerpSim';
 import { Reflect2DSim } from '../learn/sims/Reflect2DSim';
 import { TripleSim } from '../learn/sims/TripleSim';
@@ -56,6 +61,11 @@ export const SIMS: Record<SimId, ComponentType> = {
   'e-limit': ELimitSim,
   'little-o': LittleOSim,
   continuity: ContinuitySim,
+  secant: SecantSim,
+  chain: ChainSim,
+  'log-diff': LogDiffSim,
+  implicit: ImplicitSim,
+  higher: HigherSim,
 };
 
 const LAST_KEY = 'math-trainer:learn-chapter';

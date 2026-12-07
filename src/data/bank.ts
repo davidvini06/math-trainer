@@ -7,6 +7,7 @@ const LOADERS: Record<string, () => Promise<{ default: string }>> = {
   kr1: () => import('virtual:bank/kr1'),
   kr2: () => import('virtual:bank/kr2'),
   kr3: () => import('virtual:bank/kr3'),
+  kr4: () => import('virtual:bank/kr4'),
 };
 
 const cache = new Map<string, Promise<BankProblem[]>>();

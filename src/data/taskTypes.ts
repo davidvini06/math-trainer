@@ -56,6 +56,13 @@ export const TYPE_CHAPTER: Record<string, string> = {
   'lim-1inf-a': 'lim-e',
   'little-o': 'little-o',
   continuity: 'continuity',
+  'tangent-normal': 'deriv-def',
+  'deriv-chain': 'deriv-rules',
+  'deriv-quotient': 'deriv-rules',
+  'deriv-log': 'deriv-log',
+  'deriv-implicit': 'deriv-implicit',
+  'deriv-param': 'deriv-implicit',
+  'deriv-higher': 'deriv-higher',
 };
 
 export interface WorkSlot {
@@ -123,6 +130,21 @@ export const WORKS: Work[] = [
       { n: 3, points: 2, types: ['lim-1inf'], variations: [] },
       { n: 4, points: 2, types: ['little-o'], variations: [] },
       { n: 5, points: 2, types: ['continuity'], variations: [] },
+    ],
+  },
+  {
+    id: 4,
+    title: 'КР4. Вычисление производных',
+    short: 'КР4',
+    total: 10,
+    minutes: 80,
+    note: 'Ещё 5 баллов к этому мероприятию дают за исследование функции в КР5.',
+    slots: [
+      { n: 1, points: 2, types: ['deriv-chain'], variations: ['deriv-higher'] },
+      { n: 2, points: 2, types: ['deriv-quotient'], variations: [] },
+      { n: 3, points: 2, types: ['deriv-log'], variations: [] },
+      { n: 4, points: 2, types: ['deriv-implicit'], variations: ['deriv-param'] },
+      { n: 5, points: 2, types: ['tangent-normal'], variations: [] },
     ],
   },
 ];

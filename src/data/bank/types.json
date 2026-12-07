@@ -208,5 +208,54 @@
   "title": "Предел $1^\\infty$ при $x\\to a$ (экзамен)",
   "variation": false,
   "file": "kr3"
+ },
+ "deriv-chain": {
+  "kr": 4,
+  "topic": "Производные",
+  "title": "Производная сложной функции",
+  "variation": false,
+  "file": "kr4"
+ },
+ "deriv-quotient": {
+  "kr": 4,
+  "topic": "Производные",
+  "title": "Производная дроби",
+  "variation": false,
+  "file": "kr4"
+ },
+ "deriv-log": {
+  "kr": 4,
+  "topic": "Производные",
+  "title": "Логарифмическое дифференцирование",
+  "variation": false,
+  "file": "kr4"
+ },
+ "deriv-implicit": {
+  "kr": 4,
+  "topic": "Производные",
+  "title": "Производная неявной функции",
+  "variation": false,
+  "file": "kr4"
+ },
+ "tangent-normal": {
+  "kr": 4,
+  "topic": "Касательная и нормаль",
+  "title": "Касательная и нормаль к графику",
+  "variation": false,
+  "file": "kr4"
+ },
+ "deriv-param": {
+  "kr": 4,
+  "topic": "Производные",
+  "title": "Производная параметрической функции",
+  "variation": true,
+  "file": "kr4"
+ },
+ "deriv-higher": {
+  "kr": 4,
+  "topic": "Производные",
+  "title": "Вторая производная",
+  "variation": true,
+  "file": "kr4"
  }
 }
