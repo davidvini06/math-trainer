@@ -42,4 +42,7 @@ export const MISTAKE_NAMES: Record<string, string> = {
   'normal-k': 'У нормали −k вместо −1/k',
   'param-flip': 'Перевернул дробь y′ₜ / x′ₜ',
   'higher-first': 'Нашёл только первую производную',
+  'max-min-swap': 'Перепутал максимум и минимум',
+  'infl-at-pole': 'Записал точку разрыва в перегибы',
+  'convex-swap': 'Перепутал выпуклость вниз и вверх',
 };

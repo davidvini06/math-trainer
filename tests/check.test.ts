@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkAnswer, checkProblem, parseEquation, parseInfinity, parseLinear } from '../src/lib/check';
+import { checkAnswer, checkProblem, parseEquation, parseInfinity, parseIntervals, parseLinear, parseNumberList } from '../src/lib/check';
 import { normalize, parseIndexList, parseMatrixText, parseNumber } from '../src/lib/parse';
 import type { AnswerSpec, ChoiceSpec, FsrSpec, GeneralSpec, MatrixSpec, MinorSpec, Mistake, NumberSpec, PlaneSpec, VectorSpec } from '../src/lib/types';
 
@@ -233,5 +233,34 @@ describe('бесконечный предел', () => {
   it('конечный ответ с бесконечным вводом — неверно', () => {
     expect(checkAnswer(four, ['∞']).status).toBe('wrong');
     expect(checkAnswer(four, ['4']).status).toBe('correct');
+  });
+});
+
+describe('множество точек, интервалы, самопроверка', () => {
+  const set: AnswerSpec = { kind: 'set', label: 'точки', value: ['-sqrt(3)', '0', 'sqrt(3)'], tex: '' };
+  const none: AnswerSpec = { kind: 'set', label: 'точки', value: [], tex: '' };
+  it('список чисел: «;», «, » и десятичная запятая', () => {
+    expect(parseNumberList('1; 2,5; -3')).toEqual({ ok: true, nums: [1, 2.5, -3] });
+    expect(parseNumberList('1, 2')).toEqual({ ok: true, nums: [1, 2] });
+    expect(parseNumberList('нет')).toEqual({ ok: true, nums: [] });
+  });
+  it('множество: порядок не важен, корни и «нет»', () => {
+    expect(checkAnswer(set, ['sqrt(3); -sqrt(3); 0']).status).toBe('correct');
+    expect(checkAnswer(set, ['0; 1.7320508']).status).toBe('wrong');
+    expect(checkAnswer(none, ['нет']).status).toBe('correct');
+    expect(checkAnswer(none, ['0']).status).toBe('wrong');
+  });
+  it('интервалы: ∪, U, бесконечности', () => {
+    const iv = parseIntervals('(-inf; -3) U (-3; 0)');
+    expect(iv.ok && iv.list.length).toBe(2);
+    const spec: AnswerSpec = { kind: 'intervals', label: 'вниз', value: '(0; +inf)', probes: [-4, -3.001, -2.999, -1, -0.001, 0.001, 1], inside: [false, false, false, false, false, true, true], tex: '' };
+    expect(checkAnswer(spec, ['(0; +∞)']).status).toBe('correct');
+    expect(checkAnswer(spec, ['(-3; 0) ∪ (0; +inf)']).status).toBe('wrong');
+  });
+  it('самопроверка: всё отмечено — верно, частично — нет', () => {
+    const sc: AnswerSpec = { kind: 'selfcheck', label: 'граф', items: ['a', 'b'], tex: '' };
+    expect(checkAnswer(sc, ['1', '1']).status).toBe('correct');
+    expect(checkAnswer(sc, ['1', '']).status).toBe('wrong');
+    expect(checkAnswer(sc, ['', '']).status).toBe('empty');
   });
 });

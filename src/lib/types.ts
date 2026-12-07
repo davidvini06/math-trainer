@@ -44,7 +44,28 @@ export interface PlaneSpec extends SpecBase { kind: 'plane'; vars: string[]; val
  */
 export interface ExprSpec extends SpecBase { kind: 'expr'; vars: string[]; value: string; points: number[][]; prefix: string }
 
-export type AnswerSpec = NumberSpec | MatrixSpec | VectorSpec | ChoiceSpec | GeneralSpec | MinorSpec | FsrSpec | PlaneSpec | ExprSpec;
+/** Набор чисел без учёта порядка (точки экстремума, вертикальные асимптоты); пустой набор — «нет». value — числа в синтаксисе mathjs. */
+export interface SetSpec extends SpecBase { kind: 'set'; value: string[] }
+/**
+ * Объединение интервалов «(-∞; 0) ∪ (1; +∞)». Проверка — принадлежностью: точка probes[i] должна входить в ответ ровно тогда, когда inside[i].
+ * value — эталон в виде ввода.
+ */
+export interface IntervalsSpec extends SpecBase { kind: 'intervals'; value: string; probes: number[]; inside: boolean[] }
+/** Самопроверка (определения, доказательство, график): ученик отмечает пункты, эталон — в решении. */
+export interface SelfCheckSpec extends SpecBase { kind: 'selfcheck'; items: string[] }
+
+export type AnswerSpec = NumberSpec | MatrixSpec | VectorSpec | ChoiceSpec | GeneralSpec | MinorSpec | FsrSpec | PlaneSpec | ExprSpec
+  | SetSpec | IntervalsSpec | SelfCheckSpec;
+
+/** Эталонный график (исследование функции): f в синтаксисе mathjs, асимптоты, отмеченные точки. */
+export interface PlotSpec {
+  f: string;
+  view: { xmin: number; xmax: number; ymin: number; ymax: number };
+  vertical: number[];
+  /** Наклонная или горизонтальная асимптота y = kx + b. */
+  oblique: [number, number] | null;
+  points: { x: number; y: number; label: string }[];
+}
 export type AnswerKind = AnswerSpec['kind'];
 
 /** Типичная ошибка: если неверный ответ совпал с value, показываем объяснение. */
@@ -67,6 +88,8 @@ export interface BankProblem {
   /** id парной задачи (Гаусс ↔ ФСР к той же системе). */
   pair?: string;
   answers: AnswerSpec[];
+  /** График для самопроверки (КР5). */
+  plot?: PlotSpec;
   hint: string;
   steps: string[];
   mistakes: Mistake[];

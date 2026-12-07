@@ -257,5 +257,19 @@
   "title": "Вторая производная",
   "variation": true,
   "file": "kr4"
+ },
+ "func-study": {
+  "kr": 5,
+  "topic": "Исследование функции",
+  "title": "Полное исследование функции",
+  "variation": false,
+  "file": "kr5"
+ },
+ "convexity": {
+  "kr": "exam",
+  "topic": "Исследование функции",
+  "title": "Выпуклость и точки перегиба (экзамен)",
+  "variation": false,
+  "file": "kr5"
  }
 }

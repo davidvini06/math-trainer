@@ -8,14 +8,18 @@ import { describe, expect, it } from 'vitest';
 import { indexBank } from '../src/data/bank';
 import { TASK_TYPES, TYPE_CHAPTER, WORKS } from '../src/data/taskTypes';
 import { MISTAKE_NAMES } from '../src/data/mistakes';
+import { THEORY_PROBLEMS } from '../src/data/theoryProblems';
 import { CHAPTERS } from '../src/learn/chapters';
 import { checkAnswer, checkProblem, initialValues, referenceValues } from '../src/lib/check';
 import { Rng } from '../src/lib/random';
 import { makeMock } from '../src/lib/select';
 import type { AnswerSpec, BankProblem } from '../src/lib/types';
 
-const FILES = [...new Set(Object.values(TASK_TYPES).map((t) => t.file))];
-const all: BankProblem[] = FILES.flatMap((f) => JSON.parse(readFileSync(new URL(`../src/data/bank/${f}.json`, import.meta.url), 'utf8')) as BankProblem[]);
+const FILES = [...new Set(Object.values(TASK_TYPES).filter((t) => !t.theory).map((t) => t.file))];
+const all: BankProblem[] = [
+  ...FILES.flatMap((f) => JSON.parse(readFileSync(new URL(`../src/data/bank/${f}.json`, import.meta.url), 'utf8')) as BankProblem[]),
+  ...THEORY_PROBLEMS,
+];
 const bank = indexBank(all);
 
 function expectTex(text: string, where: string) {
@@ -41,7 +45,7 @@ describe('банк задач', () => {
     expect(new Set(all.map((p) => p.id)).size).toBe(all.length);
     for (const t of Object.values(TASK_TYPES)) {
       const list = bank.byType.get(t.id) ?? [];
-      expect(list.length, t.id).toBeGreaterThanOrEqual(150);
+      expect(list.length, t.id).toBeGreaterThanOrEqual(t.theory ? 1 : 150);
       expect(new Set(list.map((p) => p.statement)).size, `${t.id}: повтор условий`).toBe(list.length);
       for (const p of list) {
         expect(p.kr).toBe(t.kr);
@@ -73,7 +77,7 @@ describe('банк задач', () => {
     for (const p of all) {
       for (const m of p.mistakes) {
         const spec = p.answers[m.answer];
-        const values = spec.kind === 'plane' ? referenceValues({ ...spec, value: m.value as string[] })
+        const values = spec.kind === 'plane' || spec.kind === 'set' ? referenceValues({ ...spec, value: m.value as string[] })
           : Array.isArray(m.value) ? (m.value as (string | string[])[]).flat() : [m.value];
         const r = checkAnswer(spec, values, p.mistakes, m.answer);
         expect(r.status, `${p.id}: ${m.id}`).toBe('wrong');
@@ -90,7 +94,7 @@ describe('банк задач', () => {
       const steps = p.steps.join('\n');
       for (const spec of p.answers) {
         if (spec.na) continue;
-        if (spec.kind === 'matrix' || spec.kind === 'general' || spec.kind === 'plane' || spec.kind === 'expr') expect(steps, `${p.id}: ${spec.label}`).toContain(spec.tex);
+        if (spec.kind === 'matrix' || spec.kind === 'general' || spec.kind === 'plane' || spec.kind === 'expr' || spec.kind === 'set' || spec.kind === 'intervals') expect(steps, `${p.id}: ${spec.label}`).toContain(spec.tex);
         if (spec.kind === 'number') expect(steps, `${p.id}: ${spec.label}`).toMatch(new RegExp(`= ${spec.tex.replace(/[\\^$.*+?()[\]{}|-]/g, '\\$&')}(?![0-9])`));
         if (spec.kind === 'vector') spec.value.forEach((v) => expect(steps, `${p.id}: ${spec.label}`).toContain(`= ${v}`));
         if (spec.kind === 'fsr') spec.example.forEach((v) => expect(steps, p.id).toContain(`\\begin{pmatrix} ${v.join(' \\\\ ')} \\end{pmatrix}`));

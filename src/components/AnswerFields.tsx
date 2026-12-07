@@ -1,5 +1,5 @@
 import { useRef, type ClipboardEvent, type KeyboardEvent } from 'react';
-import { isShown, type CheckResult } from '../lib/check';
+import { isShown, parseIntervals, parseNumberList, type CheckResult } from '../lib/check';
 import { parseMatrixText } from '../lib/parse';
 import { previewTex } from '../lib/expr';
 import type { AnswerSpec, ExprSpec } from '../lib/types';
@@ -134,6 +134,24 @@ export function AnswerInput({ spec, ...p }: FieldProps & { spec: AnswerSpec }) {
       );
     case 'expr':
       return <ExprField spec={spec} {...p} />;
+    case 'set':
+      return <SetField {...p} />;
+    case 'intervals':
+      return <IntervalsField {...p} />;
+    case 'selfcheck':
+      return (
+        <div className="selfcheck">
+          {spec.items.map((item, i) => (
+            <label key={i} className={`selfcheck-item ${p.values[i] === '1' ? 'active' : ''}`}>
+              <input type="checkbox" checked={p.values[i] === '1'} disabled={p.disabled} autoFocus={p.autoFocus && i === 0}
+                onChange={(e) => { const next = [...p.values]; next[i] = e.target.checked ? '1' : ''; p.onChange(next); }}
+                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); p.onSubmit?.(); } }} />
+              <RichText text={item} />
+            </label>
+          ))}
+          <div className="muted small">Самопроверка: напишите ответ на листе, откройте эталон в решении и честно отметьте, что у вас есть.</div>
+        </div>
+      );
     case 'matrix':
       return <Grid {...p} rows={spec.rows} cols={spec.cols} />;
     case 'vector':
@@ -251,6 +269,38 @@ function ExprField({ spec, ...p }: FieldProps & { spec: ExprSpec }) {
       </div>
       <div className="muted small expr-preview" tabIndex={-1}>
         {p.values[0] ? (tex ? <>понял как <Formula tex={tex} display={false} /></> : 'пока не понимаю запись') : 'Можно tg, arctg, ln, sqrt или √, sin^2(x); умножение «*» необязательно. Упрощать ответ не нужно.'}
+      </div>
+    </div>
+  );
+}
+
+const fmt = (x: number) => (x === Infinity ? '+∞' : x === -Infinity ? '−∞' : String(Number(x.toFixed(4))).replace('.', ',').replace('-', '−'));
+
+/** Набор чисел: «-1; 2» или «нет»; под полем — как понят ввод. */
+function SetField(p: FieldProps) {
+  const raw = p.values[0] ?? '';
+  const parsed = raw.trim() ? parseNumberList(raw) : null;
+  return (
+    <div className="expr-input">
+      <TextField {...p} wide placeholder="через «;», например: -1; 2 — или «нет»" />
+      <div className="muted small expr-preview" tabIndex={-1}>
+        {!parsed ? 'Несколько чисел — через точку с запятой; можно √3, 1/2. Если таких точек нет, напишите «нет».'
+          : parsed.ok ? (parsed.nums.length ? `понял: ${parsed.nums.map(fmt).join('; ')}` : 'понял: таких точек нет') : parsed.error}
+      </div>
+    </div>
+  );
+}
+
+/** Объединение интервалов: «(-∞; 0) ∪ (1; +∞)». */
+function IntervalsField(p: FieldProps) {
+  const raw = p.values[0] ?? '';
+  const parsed = raw.trim() ? parseIntervals(raw) : null;
+  return (
+    <div className="expr-input">
+      <TextField {...p} wide placeholder="например: (-inf; 0) U (1; +inf) — или «нет»" />
+      <div className="muted small expr-preview" tabIndex={-1}>
+        {!parsed ? 'Интервалы в скобках, концы через «;», объединение — U или ∪; бесконечность — inf или ∞.'
+          : parsed.ok ? (parsed.list.length ? `понял: ${parsed.list.map(([a, b]) => `(${fmt(a)}; ${fmt(b)})`).join(' ∪ ')}` : 'понял: таких интервалов нет') : parsed.error}
       </div>
     </div>
   );

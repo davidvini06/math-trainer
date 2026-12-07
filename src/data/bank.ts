@@ -2,12 +2,14 @@
 import { useEffect, useState } from 'react';
 import type { BankProblem } from '../lib/types';
 import { TASK_TYPES } from './taskTypes';
+import { THEORY_PROBLEMS } from './theoryProblems';
 
 const LOADERS: Record<string, () => Promise<{ default: string }>> = {
   kr1: () => import('virtual:bank/kr1'),
   kr2: () => import('virtual:bank/kr2'),
   kr3: () => import('virtual:bank/kr3'),
   kr4: () => import('virtual:bank/kr4'),
+  kr5: () => import('virtual:bank/kr5'),
 };
 
 const cache = new Map<string, Promise<BankProblem[]>>();
@@ -51,7 +53,7 @@ export function indexBank(problems: BankProblem[]): Bank {
 export async function loadAllBanks(): Promise<Bank> {
   const files = Object.keys(LOADERS);
   const parts = await Promise.all(files.map(loadBankFile));
-  return indexBank(parts.flat());
+  return indexBank([...parts.flat(), ...THEORY_PROBLEMS]);
 }
 
 let bankPromise: Promise<Bank> | null = null;
@@ -70,5 +72,5 @@ export function useBank(): Bank | null {
 
 export function typeHasBank(typeId: string): boolean {
   const t = TASK_TYPES[typeId];
-  return Boolean(t && LOADERS[t.file]);
+  return Boolean(t && (t.theory || LOADERS[t.file]));
 }

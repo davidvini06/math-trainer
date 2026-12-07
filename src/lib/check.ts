@@ -7,7 +7,7 @@
 import { det, isZero, mulVec, rank, submatrix, toF, ZERO, type FMatrix } from './linalg';
 import { frac, mf, normalize, numberMatches, parseIndexList, parseNumber, type Frac } from './parse';
 import { compileExpr, sameAt } from './expr';
-import type { AnswerSpec, ExprSpec, FsrSpec, GeneralSpec, MatrixSpec, MinorSpec, Mistake, NumberSpec, PlaneSpec, VectorSpec } from './types';
+import type { AnswerSpec, ExprSpec, FsrSpec, IntervalsSpec, SetSpec, GeneralSpec, MatrixSpec, MinorSpec, Mistake, NumberSpec, PlaneSpec, VectorSpec } from './types';
 
 export type CheckStatus = 'correct' | 'wrong' | 'invalid' | 'empty';
 
@@ -286,6 +286,81 @@ function exprCheck(spec: ExprSpec, raw: string): CheckResult {
   return { status: sameAt(input.at, ref.at, spec.points) ? 'correct' : 'wrong' };
 }
 
+const NONE = /^(нет|нету|-|—|–|∅|none|no)$/i;
+
+/** «-1; 2», «-1, 2» (запятая с пробелом), «нет» → числа. Десятичная запятая без пробела — часть числа: «1,5». */
+export function parseNumberList(raw: string): { ok: true; nums: number[] } | { ok: false; error: string } {
+  const s = raw.trim().replace(/^x\s*=\s*/i, '');
+  if (NONE.test(s)) return { ok: true, nums: [] };
+  const parts = (s.includes(';') ? s.split(';') : s.split(/,\s+|\s+и\s+/)).map((x) => x.trim().replace(/^x\s*=\s*/i, '')).filter((x) => x !== '');
+  const nums: number[] = [];
+  for (const part of parts) {
+    const p = parseNumber(part);
+    if (!p.ok) return { ok: false, error: `не понял «${part}» — числа разделяйте точкой с запятой` };
+    nums.push(p.approx);
+  }
+  return { ok: true, nums };
+}
+
+function sameSet(a: number[], b: number[]): boolean {
+  if (a.length !== b.length) return false;
+  const left = [...b];
+  return a.every((x) => {
+    const i = left.findIndex((y) => Math.abs(x - y) <= 1e-6 * Math.max(1, Math.abs(y)));
+    if (i < 0) return false;
+    left.splice(i, 1);
+    return true;
+  });
+}
+
+function setCheck(spec: SetSpec, raw: string): CheckResult {
+  if (raw.trim() === '') return { status: 'empty' };
+  const p = parseNumberList(raw);
+  if (!p.ok) return { status: 'invalid', message: p.error };
+  return { status: sameSet(p.nums, spec.value.map((v) => parseNumber(v).ok ? (parseNumber(v) as { approx: number }).approx : NaN)) ? 'correct' : 'wrong' };
+}
+
+type Interval = [number, number];
+
+/** «(-∞; 0) ∪ (1; +∞)», «(-inf, 0) U [1, inf)», «нет» → интервалы (концы не различаем: проверка идёт во внутренних точках). */
+export function parseIntervals(raw: string): { ok: true; list: Interval[] } | { ok: false; error: string } {
+  const s = raw.trim().replace(/^x\s*∈\s*/i, '');
+  if (NONE.test(s)) return { ok: true, list: [] };
+  // «)U(», «) u [», «)∪(» → единый разделитель ∪
+  const norm = s.replace(/([)\]])\s*[uU∪⋃]\s*([([])/g, '$1∪$2');
+  const fixed = norm.split(/∪|⋃/).map((x) => x.trim()).filter(Boolean);
+  const list: Interval[] = [];
+  for (const part of fixed) {
+    const m = /^[([]\s*(.+?)\s*[)\]]$/.exec(part);
+    if (!m) return { ok: false, error: `не понял «${part}» — пишите интервал в скобках: (a; b)` };
+    const ends = m[1].includes(';') ? m[1].split(';') : m[1].split(',');
+    if (ends.length !== 2) return { ok: false, error: `в «${part}» концы разделяйте точкой с запятой: (a; b)` };
+    const vals = ends.map((e) => {
+      const inf = parseInfinity(e);
+      if (inf !== null) return inf * Infinity;
+      const p = parseNumber(e);
+      return p.ok ? p.approx : NaN;
+    });
+    if (vals.some((v) => Number.isNaN(v))) return { ok: false, error: `не понял концы интервала «${part}»` };
+    if (vals[0] >= vals[1]) return { ok: false, error: `в «${part}» левый конец должен быть меньше правого` };
+    list.push([vals[0], vals[1]]);
+  }
+  return { ok: true, list };
+}
+
+const inUnion = (list: Interval[], x: number) => list.some(([a, b]) => a < x && x < b);
+
+function sameIntervals(list: Interval[], spec: IntervalsSpec): boolean {
+  return spec.probes.every((x, i) => inUnion(list, x) === spec.inside[i]);
+}
+
+function intervalsCheck(spec: IntervalsSpec, raw: string): CheckResult {
+  if (raw.trim() === '') return { status: 'empty' };
+  const p = parseIntervals(raw);
+  if (!p.ok) return { status: 'invalid', message: p.error };
+  return { status: sameIntervals(p.list, spec) ? 'correct' : 'wrong' };
+}
+
 function matchesValue(spec: AnswerSpec, values: string[], value: Mistake['value']): boolean {
   const same = (raw: string, v: string) => {
     const p = parseNumber(raw);
@@ -301,6 +376,15 @@ function matchesValue(spec: AnswerSpec, values: string[], value: Mistake['value'
       return Array.isArray(value) && (value as string[]).every((v, i) => same(values[i] ?? '', v));
     case 'matrix':
       return Array.isArray(value) && (value as string[][]).flat().every((v, i) => same(values[i] ?? '', v));
+    case 'set': {
+      const p = parseNumberList(values[0] ?? '');
+      return p.ok && Array.isArray(value) && sameSet(p.nums, (value as string[]).map((v) => { const q = parseNumber(v); return q.ok ? q.approx : NaN; }));
+    }
+    case 'intervals': {
+      const p = parseIntervals(values[0] ?? '');
+      const q = typeof value === 'string' ? parseIntervals(value) : null;
+      return p.ok && !!q?.ok && spec.probes.every((x) => inUnion(p.list, x) === inUnion(q.list, x));
+    }
     case 'expr': {
       const a = compileExpr(values[0] ?? '', spec.vars);
       const b = typeof value === 'string' ? compileExpr(value, spec.vars) : null;
@@ -345,6 +429,17 @@ export function checkAnswer(spec: AnswerSpec, values: string[], mistakes: Mistak
     case 'expr':
       res = exprCheck(spec, values[0] ?? '');
       break;
+    case 'set':
+      res = setCheck(spec, values[0] ?? '');
+      break;
+    case 'intervals':
+      res = intervalsCheck(spec, values[0] ?? '');
+      break;
+    case 'selfcheck': {
+      const marked = spec.items.filter((_, i) => values[i] === '1').length;
+      res = { status: marked === 0 ? 'empty' : marked === spec.items.length ? 'correct' : 'wrong' };
+      break;
+    }
   }
   if (res.status === 'wrong') {
     const m = mistakes.find((mk) => mk.answer === index && matchesValue(spec, values, mk.value));
@@ -360,7 +455,11 @@ export function initialValues(spec: AnswerSpec): string[] {
     case 'choice':
     case 'plane':
     case 'expr':
+    case 'set':
+    case 'intervals':
       return [''];
+    case 'selfcheck':
+      return spec.items.map(() => '');
     case 'matrix':
       return Array(spec.rows * spec.cols).fill('');
     case 'vector':
@@ -380,7 +479,12 @@ export function referenceValues(spec: AnswerSpec): string[] {
     case 'number':
     case 'choice':
     case 'expr':
+    case 'intervals':
       return [spec.value];
+    case 'set':
+      return [spec.value.length ? spec.value.join('; ') : 'нет'];
+    case 'selfcheck':
+      return spec.items.map(() => '1');
     case 'matrix':
       return spec.value.flat();
     case 'vector':

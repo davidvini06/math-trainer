@@ -4,6 +4,7 @@
  */
 import TYPES_JSON from './bank/types.json';
 import type { WorkId } from '../lib/types';
+import { THEORY } from './theory';
 
 export interface TaskType {
   id: string;
@@ -12,13 +13,17 @@ export interface TaskType {
   title: string;
   /** Вариация: в примере варианта не встречается. */
   variation: boolean;
-  /** Файл банка (kr1, kr2, …). */
+  /** Файл банка (kr1, kr2, …); 'theory' — задача-самопроверка из карточки теории. */
   file: string;
+  theory?: boolean;
 }
 
-export const TASK_TYPES: Record<string, TaskType> = Object.fromEntries(
-  Object.entries(TYPES_JSON as Record<string, Omit<TaskType, 'id'>>).map(([id, t]) => [id, { id, ...t }]),
-);
+export const TASK_TYPES: Record<string, TaskType> = Object.fromEntries([
+  ...Object.entries(TYPES_JSON as Record<string, Omit<TaskType, 'id'>>).map(([id, t]) => [id, { id, ...t }]),
+  ...THEORY.filter((c) => c.checklist).map((c) => [`theory-${c.id}`, {
+    id: `theory-${c.id}`, kr: 'exam' as const, topic: 'Теория', title: c.title ?? c.question, variation: false, file: 'theory', theory: true,
+  }]),
+]);
 
 export function taskType(id: string): TaskType | undefined {
   return TASK_TYPES[id];
@@ -63,6 +68,9 @@ export const TYPE_CHAPTER: Record<string, string> = {
   'deriv-implicit': 'deriv-implicit',
   'deriv-param': 'deriv-implicit',
   'deriv-higher': 'deriv-higher',
+  'func-study': 'func-study',
+  convexity: 'convexity',
+  'theory-fermat': 'extrema',
 };
 
 export interface WorkSlot {
@@ -145,6 +153,31 @@ export const WORKS: Work[] = [
       { n: 3, points: 2, types: ['deriv-log'], variations: [] },
       { n: 4, points: 2, types: ['deriv-implicit'], variations: ['deriv-param'] },
       { n: 5, points: 2, types: ['tangent-normal'], variations: [] },
+    ],
+  },
+  {
+    id: 5,
+    title: 'КР5. Исследование функции и построение графика',
+    short: 'КР5',
+    total: 10,
+    minutes: 90,
+    note: '5 баллов за исследование с помощью производных идут в КР4, 5 — за геометрически точный график (оценка за КР5). Здесь баллы — доля верных пунктов.',
+    slots: [{ n: 1, points: 10, types: ['func-study'], variations: [] }],
+  },
+  {
+    id: 'exam',
+    title: 'Экзамен. Билет',
+    short: 'Экзамен',
+    total: 40,
+    minutes: 120,
+    note: 'Структура — как в билете № 0: 6 + 7 + 7 + 7 + 7 + 6 баллов. Время в билете не указано, по умолчанию 120 минут. Теорию (задачи 5 и 6) оцените сами по пунктам.',
+    slots: [
+      { n: 1, points: 6, types: ['deriv-chain'], variations: [] },
+      { n: 2, points: 7, types: ['matrix-eq-AX-2'], variations: [] },
+      { n: 3, points: 7, types: ['proj-point-plane'], variations: [] },
+      { n: 4, points: 7, types: ['lim-1inf-a'], variations: [] },
+      { n: 5, points: 7, types: ['convexity'], variations: [] },
+      { n: 6, points: 6, types: ['theory-fermat'], variations: [] },
     ],
   },
 ];

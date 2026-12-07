@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { StudyPlot } from './StudyPlot';
 import { checkProblem, initialValues, type CheckResult } from '../lib/check';
 import type { BankProblem, Mistake } from '../lib/types';
 import { AnswerFields } from './AnswerFields';
@@ -21,6 +22,7 @@ export function SolutionSteps({ problem }: { problem: BankProblem }) {
       <ol className="steps">
         {problem.steps.map((s, i) => <li key={i}><RichText text={s} block /></li>)}
       </ol>
+      {problem.plot && <StudyPlot plot={problem.plot} />}
       <div className="final-answer">
         <div className="muted">Ответ:</div>
         {problem.answers.map((a, i) => !a.na && (

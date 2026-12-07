@@ -89,7 +89,7 @@ function MockStart({ bank }: { bank: Bank }) {
             <div className="field-row">
               <label className="field-label" htmlFor="mock-min">Время</label>
               <select id="mock-min" value={minutes} onChange={(e) => setMinutes(Number(e.target.value))}>
-                {[45, 60, 80, 90, 120].map((m) => <option key={m} value={m}>{m} мин</option>)}
+                {[45, 60, 80, 90, 120, 150, 180].map((m) => <option key={m} value={m}>{m} мин</option>)}
               </select>
             </div>
           </>

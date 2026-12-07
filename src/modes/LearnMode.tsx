@@ -17,6 +17,10 @@ import { ChainSim } from '../learn/sims/ChainSim';
 import { LogDiffSim } from '../learn/sims/LogDiffSim';
 import { ImplicitSim } from '../learn/sims/ImplicitSim';
 import { HigherSim } from '../learn/sims/HigherSim';
+import { ExtremumSim } from '../learn/sims/ExtremumSim';
+import { ConvexSim } from '../learn/sims/ConvexSim';
+import { AsymptoteSim } from '../learn/sims/AsymptoteSim';
+import { StudySim } from '../learn/sims/StudySim';
 import { PlanePerpSim } from '../learn/sims/PlanePerpSim';
 import { Reflect2DSim } from '../learn/sims/Reflect2DSim';
 import { TripleSim } from '../learn/sims/TripleSim';
@@ -66,6 +70,10 @@ export const SIMS: Record<SimId, ComponentType> = {
   'log-diff': LogDiffSim,
   implicit: ImplicitSim,
   higher: HigherSim,
+  extremum: ExtremumSim,
+  convex: ConvexSim,
+  asymptote: AsymptoteSim,
+  study: StudySim,
 };
 
 const LAST_KEY = 'math-trainer:learn-chapter';
