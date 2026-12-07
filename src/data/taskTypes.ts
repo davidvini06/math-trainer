@@ -50,6 +50,12 @@ export const TYPE_CHAPTER: Record<string, string> = {
   'plane-two-points-perp': 'planes',
   'plane-parallel-vec-perp': 'planes',
   'proj-point-plane': 'line-plane',
+  'lim-seq-roots': 'lim-seq',
+  'lim-rational': 'lim-func',
+  'lim-1inf': 'lim-e',
+  'lim-1inf-a': 'lim-e',
+  'little-o': 'little-o',
+  continuity: 'continuity',
 };
 
 export interface WorkSlot {
@@ -103,6 +109,20 @@ export const WORKS: Work[] = [
       { n: 3, points: 3, types: ['sym-point-line'], variations: ['dist-point-line'] },
       { n: 4, points: 3, types: ['line-plane'], variations: [] },
       { n: 5, points: 3, types: ['plane-perp-two'], variations: ['plane-three-points', 'plane-point-line', 'plane-two-points-perp', 'plane-parallel-vec-perp'] },
+    ],
+  },
+  {
+    id: 3,
+    title: 'КР3. Пределы и непрерывность',
+    short: 'КР3',
+    total: 10,
+    minutes: 80,
+    slots: [
+      { n: 1, points: 2, types: ['lim-seq-roots'], variations: [] },
+      { n: 2, points: 2, types: ['lim-rational'], variations: [] },
+      { n: 3, points: 2, types: ['lim-1inf'], variations: [] },
+      { n: 4, points: 2, types: ['little-o'], variations: [] },
+      { n: 5, points: 2, types: ['continuity'], variations: [] },
     ],
   },
 ];

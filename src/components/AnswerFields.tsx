@@ -123,7 +123,7 @@ function TextField({ values, onChange, onSubmit, result, disabled, idPrefix, aut
 export function AnswerInput({ spec, ...p }: FieldProps & { spec: AnswerSpec }) {
   switch (spec.kind) {
     case 'number':
-      return <TextField {...p} placeholder="например, 3/2, -1,5 или 2√3" />;
+      return <TextField {...p} placeholder={spec.allowInf ? 'число, ∞ или -∞ (можно inf)' : 'например, 3/2, -1,5, 2√3 или e^2'} />;
     case 'plane':
       return (
         <div className="plane-input">

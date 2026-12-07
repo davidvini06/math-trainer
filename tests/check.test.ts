@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkAnswer, checkProblem, parseEquation, parseLinear } from '../src/lib/check';
+import { checkAnswer, checkProblem, parseEquation, parseInfinity, parseLinear } from '../src/lib/check';
 import { normalize, parseIndexList, parseMatrixText, parseNumber } from '../src/lib/parse';
 import type { AnswerSpec, ChoiceSpec, FsrSpec, GeneralSpec, MatrixSpec, MinorSpec, Mistake, NumberSpec, PlaneSpec, VectorSpec } from '../src/lib/types';
 
@@ -211,5 +211,27 @@ describe('условные поля', () => {
     const spec = num('2', true, 2);
     const m: Mistake = { answer: 0, id: 'no-sqrt', title: 't', explanation: 'e', value: 'sqrt(13)' };
     expect(checkAnswer(spec, ['√13'], [m]).mistake?.id).toBe('no-sqrt');
+  });
+});
+
+describe('бесконечный предел', () => {
+  const inf: NumberSpec = { kind: 'number', label: 'f', value: 'inf', approx: Infinity, exact: false, allowInf: true, tex: '+\\infty' };
+  const minf: NumberSpec = { ...inf, value: '-inf', approx: -Infinity, tex: '-\\infty' };
+  const four: NumberSpec = { kind: 'number', label: 'f', value: '4', approx: 4, exact: true, allowInf: true, tex: '4' };
+  it('разбирает записи бесконечности', () => {
+    for (const s of ['∞', '+∞', 'inf', 'Infinity', ' + inf ', 'бесконечность']) expect(parseInfinity(s), s).toBe(1);
+    for (const s of ['-∞', '−∞', '-inf', '- infinity']) expect(parseInfinity(s), s).toBe(-1);
+    for (const s of ['4', 'e', 'in', '']) expect(parseInfinity(s), s).toBeNull();
+  });
+  it('проверяет знак бесконечности', () => {
+    expect(checkAnswer(inf, ['∞']).status).toBe('correct');
+    expect(checkAnswer(inf, ['-inf']).status).toBe('wrong');
+    expect(checkAnswer(minf, ['−∞']).status).toBe('correct');
+    expect(checkAnswer(inf, ['1000']).status).toBe('wrong');
+    expect(checkAnswer(inf, ['абв']).status).toBe('invalid');
+  });
+  it('конечный ответ с бесконечным вводом — неверно', () => {
+    expect(checkAnswer(four, ['∞']).status).toBe('wrong');
+    expect(checkAnswer(four, ['4']).status).toBe('correct');
   });
 });

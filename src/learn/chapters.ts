@@ -5,6 +5,7 @@
  * Главы блока «Векторы и геометрия» — в chaptersVectors.ts.
  */
 import { VECTOR_CHAPTERS } from './chaptersVectors';
+import { LIMIT_CHAPTERS } from './chaptersLimits';
 
 export type SimId =
   | 'matmul' | 'matmul-cube'
@@ -14,7 +15,8 @@ export type SimId =
   | 'lines2' | 'planes3' | 'cramer2d'
   | 'solution-space'
   | 'dot2d' | 'combo-length' | 'cross3d' | 'triple3d'
-  | 'reflect2d' | 'plane-perp3d' | 'line-plane3d';
+  | 'reflect2d' | 'plane-perp3d' | 'line-plane3d'
+  | 'seq-limit' | 'zoom-limit' | 'e-limit' | 'little-o' | 'continuity';
 
 export type Block =
   | { type: 'h'; text: string }
@@ -299,7 +301,7 @@ const MATRIX_CHAPTERS: Chapter[] = [
   },
 ];
 
-export const CHAPTERS: Chapter[] = [...MATRIX_CHAPTERS, ...VECTOR_CHAPTERS];
+export const CHAPTERS: Chapter[] = [...MATRIX_CHAPTERS, ...VECTOR_CHAPTERS, ...LIMIT_CHAPTERS];
 
 export function chapterById(id: string): Chapter | undefined {
   return CHAPTERS.find((c) => c.id === id);

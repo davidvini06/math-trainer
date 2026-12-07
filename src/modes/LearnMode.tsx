@@ -7,6 +7,11 @@ import { ComboLengthSim } from '../learn/sims/ComboLengthSim';
 import { Cross3DSim } from '../learn/sims/Cross3DSim';
 import { Dot2DSim } from '../learn/sims/Dot2DSim';
 import { LinePlaneSim } from '../learn/sims/LinePlaneSim';
+import { SeqLimitSim } from '../learn/sims/SeqLimitSim';
+import { ZoomLimitSim } from '../learn/sims/ZoomLimitSim';
+import { ELimitSim } from '../learn/sims/ELimitSim';
+import { LittleOSim } from '../learn/sims/LittleOSim';
+import { ContinuitySim } from '../learn/sims/ContinuitySim';
 import { PlanePerpSim } from '../learn/sims/PlanePerpSim';
 import { Reflect2DSim } from '../learn/sims/Reflect2DSim';
 import { TripleSim } from '../learn/sims/TripleSim';
@@ -46,6 +51,11 @@ export const SIMS: Record<SimId, ComponentType> = {
   reflect2d: Reflect2DSim,
   'plane-perp3d': PlanePerpSim,
   'line-plane3d': LinePlaneSim,
+  'seq-limit': SeqLimitSim,
+  'zoom-limit': ZoomLimitSim,
+  'e-limit': ELimitSim,
+  'little-o': LittleOSim,
+  continuity: ContinuitySim,
 };
 
 const LAST_KEY = 'math-trainer:learn-chapter';

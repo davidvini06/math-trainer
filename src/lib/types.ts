@@ -11,8 +11,11 @@ interface SpecBase {
   na?: boolean;
 }
 
-/** Число. exact: рациональное — сравнение точное; иначе — численное с допуском 1e-6. */
-export interface NumberSpec extends SpecBase { kind: 'number'; value: string; approx: number; exact: boolean }
+/**
+ * Число. exact: рациональное — сравнение точное; иначе — численное с допуском 1e-6.
+ * value 'inf' / '-inf' — бесконечный предел; allowInf — в поле можно ввести ∞ (у всех полей задачи, чтобы не подсказывать ответ).
+ */
+export interface NumberSpec extends SpecBase { kind: 'number'; value: string; approx: number; exact: boolean; allowInf?: boolean }
 export interface MatrixSpec extends SpecBase { kind: 'matrix'; rows: number; cols: number; value: string[][] }
 /** Вектор или точка: набор координат. */
 export interface VectorSpec extends SpecBase { kind: 'vector'; names: string[]; value: string[] }

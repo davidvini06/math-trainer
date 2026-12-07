@@ -166,5 +166,47 @@
   "title": "Проекция точки на плоскость (экзамен)",
   "variation": false,
   "file": "kr2"
+ },
+ "lim-seq-roots": {
+  "kr": 3,
+  "topic": "Пределы",
+  "title": "Предел последовательности: $\\infty - \\infty$ с корнями",
+  "variation": false,
+  "file": "kr3"
+ },
+ "lim-rational": {
+  "kr": 3,
+  "topic": "Пределы",
+  "title": "Предел дроби многочленов, $\\frac00$",
+  "variation": false,
+  "file": "kr3"
+ },
+ "lim-1inf": {
+  "kr": 3,
+  "topic": "Пределы",
+  "title": "Неопределённость $1^\\infty$",
+  "variation": false,
+  "file": "kr3"
+ },
+ "little-o": {
+  "kr": 3,
+  "topic": "Бесконечно малые",
+  "title": "$o$-малое и главная часть",
+  "variation": false,
+  "file": "kr3"
+ },
+ "continuity": {
+  "kr": 3,
+  "topic": "Непрерывность",
+  "title": "Непрерывность и точки разрыва",
+  "variation": false,
+  "file": "kr3"
+ },
+ "lim-1inf-a": {
+  "kr": "exam",
+  "topic": "Пределы",
+  "title": "Предел $1^\\infty$ при $x\\to a$ (экзамен)",
+  "variation": false,
+  "file": "kr3"
  }
 }

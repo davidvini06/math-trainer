@@ -22,8 +22,21 @@ export interface CheckResult {
 
 const empty = (values: string[]) => values.every((v) => (v ?? '').trim() === '');
 
+/** «∞», «+∞», «inf», «-infinity», «бесконечность» → знак бесконечности; иначе null. */
+export function parseInfinity(raw: string): 1 | -1 | null {
+  const m = /^([+-]?)\s*(∞|inf|infinity|бесконечность)$/i.exec(raw.trim().replace(/[−–—]/g, '-'));
+  if (!m) return null;
+  return m[1] === '-' ? -1 : 1;
+}
+
 function numberCheck(spec: NumberSpec, raw: string): CheckResult {
   if (raw.trim() === '') return { status: 'empty' };
+  const inf = parseInfinity(raw);
+  const target = spec.value === 'inf' ? 1 : spec.value === '-inf' ? -1 : null;
+  if (inf !== null || target !== null) {
+    if (inf === null && !parseNumber(raw).ok) return { status: 'invalid', message: 'не понял число' };
+    return { status: inf === target ? 'correct' : 'wrong' };
+  }
   const p = parseNumber(raw);
   if (!p.ok) return { status: 'invalid', message: 'не понял число' };
   return { status: numberMatches(p, spec.value, spec.exact, spec.approx) ? 'correct' : 'wrong' };
